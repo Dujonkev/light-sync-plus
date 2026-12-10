@@ -1,0 +1,114 @@
+import io
+
+from PIL import Image
+from pytest_homeassistant_custom_component.common import MockConfigEntry, async_mock_service
+
+from custom_components.light_sync_plus.color import dominant_color
+from custom_components.light_sync_plus.const import DOMAIN
+
+
+def test_dominant_color_prefers_saturated():
+    img = Image.new("RGB", (100, 100), (10, 10, 10))
+    for x in range(40):
+        for y in range(100):
+            img.putpixel((x, y), (200, 30, 30))
+    buf = io.BytesIO()
+    img.save(buf, "PNG")
+    rgb, _ = dominant_color(buf.getvalue())
+    assert rgb[0] > 200 and rgb[1] < 60 and rgb[2] < 60
+
+
+async def _setup(hass, source="light.source"):
+    hass.states.async_set("light.hue", "on", {"supported_color_modes": ["color_temp", "xy"]})
+    hass.states.async_set("light.white", "on", {"supported_color_modes": ["color_temp"]})
+    hass.states.async_set("light.off", "off", {"supported_color_modes": ["rgb"]})
+    hass.states.async_set("light.plafond", "on", {"supported_color_modes": ["rgb"]})
+    hass.states.async_set(
+        "light.govee", "on",
+        {"supported_color_modes": ["rgb"], "effect_list": ["Video: Movie", "Scene: Party-A"]},
+    )
+    hass.states.async_set("light.source", "on", {"rgb_color": (0, 0, 255)})
+    entry = MockConfigEntry(
+        domain=DOMAIN, title="Synchro",
+        data={"lights": ["light.hue", "light.white", "light.off", "light.plafond", "light.govee"],
+              "source": source},
+    )
+    entry.add_to_hass(hass)
+    on = async_mock_service(hass, "light", "turn_on")
+    off = async_mock_service(hass, "light", "turn_off")
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    return entry, on, off
+
+
+async def test_entities_created(hass):
+    await _setup(hass)
+    assert hass.states.get("switch.synchro_synchro_ecran") is not None or any(
+        s.entity_id.startswith("switch.") for s in hass.states.async_all("switch")
+    )
+    assert len(hass.states.async_all("select")) == 1
+    assert len(hass.states.async_all("number")) == 1
+    assert len(hass.states.async_all("sensor")) == 1
+
+
+async def test_screen_sync(hass):
+    _, on, _ = await _setup(hass)
+    switch = hass.states.async_all("switch")[0].entity_id
+    await hass.services.async_call("switch", "turn_on", {"entity_id": switch}, blocking=True)
+    await hass.async_block_till_done()
+    by = {c.data["entity_id"]: c.data for c in on}
+    assert by["light.govee"]["effect"] == "Video: Movie"  # mode natif
+    assert by["light.hue"]["rgb_color"] == [0, 0, 255]
+    assert by["light.white"]["color_temp_kelvin"] == 5000
+    assert "light.off" not in by  # seulement les lumières allumées
+    assert hass.states.get(switch).state == "on"
+    sensor = hass.states.async_all("sensor")[0]
+    assert sensor.state == "#0000FF"
+
+    # changement de couleur de la source -> suivi, Govee laissé en natif
+    on.clear()
+    hass.states.async_set("light.source", "on", {"rgb_color": (255, 0, 0)})
+    await hass.async_block_till_done()
+    by = {c.data["entity_id"]: c.data for c in on}
+    assert by["light.hue"]["rgb_color"] == [255, 0, 0]
+    assert "light.govee" not in by
+
+    await hass.services.async_call("switch", "turn_off", {"entity_id": switch}, blocking=True)
+    assert hass.states.get(switch).state == "off"
+
+
+async def test_ambiance(hass):
+    _, on, off = await _setup(hass)
+    select = hass.states.async_all("select")[0].entity_id
+    await hass.services.async_call(
+        "select", "select_option", {"entity_id": select, "option": "Soirée"}, blocking=True
+    )
+    await hass.async_block_till_done()
+    by = {c.data["entity_id"]: c.data for c in on}
+    assert by["light.govee"]["effect"] == "Scene: Party-A"
+    assert "rgb_color" in by["light.hue"]
+    assert by["light.off"]["brightness_pct"] == 85  # les ambiances allument tout
+    assert hass.states.get(select).state == "Soirée"
+
+    on.clear()
+    await hass.services.async_call(DOMAIN, "appliquer_ambiance", {"ambiance": "cinema"}, blocking=True)
+    await hass.async_block_till_done()
+    assert any(c.data["entity_id"] == "light.plafond" for c in off)  # plafond éteint
+    by = {c.data["entity_id"]: c.data for c in on}
+    assert by["light.govee"]["effect"] == "Video: Movie"
+    assert hass.states.get(select).state == "Cinéma"
+
+
+async def test_sync_color_service(hass):
+    _, on, _ = await _setup(hass)
+    await hass.services.async_call(
+        DOMAIN, "synchroniser_couleur", {"rgb_color": [0, 255, 0], "brightness_pct": 40}, blocking=True
+    )
+    by = {c.data["entity_id"]: c.data for c in on}
+    assert by["light.off"]["rgb_color"] == [0, 255, 0]
+    assert by["light.hue"]["brightness_pct"] == 40
+
+
+async def test_unload(hass):
+    entry, _, _ = await _setup(hass)
+    assert await hass.config_entries.async_unload(entry.entry_id)

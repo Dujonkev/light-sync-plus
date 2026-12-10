@@ -1,0 +1,12 @@
+{
+  "domain": "light_sync_plus",
+  "name": "Light Sync Plus",
+  "codeowners": ["@Dujonkev"],
+  "config_flow": true,
+  "documentation": "https://github.com/Dujonkev/light-sync-plus",
+  "integration_type": "service",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/Dujonkev/light-sync-plus/issues",
+  "requirements": [],
+  "version": "1.0.0"
+}

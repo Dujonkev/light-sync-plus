@@ -1,0 +1,104 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Light Sync Plus",
+        "description": "Synchronise toutes tes lumières avec la TV / le PC et applique des ambiances à toute la maison.",
+        "data": {
+          "name": "Nom",
+          "lights": "Lumières à synchroniser",
+          "source": "Source de la synchro écran",
+          "native_sync": "Activer les modes écran natifs (Govee DreamView, SignalRGB)",
+          "only_on": "Synchro écran : seulement les lumières déjà allumées",
+          "brightness": "Luminosité",
+          "interval": "Intervalle de lecture de la source",
+          "slow_interval": "Intervalle minimum pour les lumières cloud",
+          "transition": "Transition",
+          "threshold": "Seuil de changement de couleur"
+        },
+        "data_description": {
+          "lights": "Une seule entité par lampe physique (évite les doublons Matter/HomeKit, Tuya cloud/local…).",
+          "source": "Lecteur média (couleur de la pochette/vignette), caméra filmant la TV, image, ou lumière dont on copie la couleur.",
+          "native_sync": "Les lumières qui ont « Video: Movie » ou « Screen Ambience » suivent l'écran elles-mêmes, en temps réel.",
+          "only_on": "Si désactivé, la synchro allume aussi les lumières éteintes.",
+          "slow_interval": "Tuya et Govee cloud limitent le nombre de requêtes : ces lumières sont mises à jour moins souvent.",
+          "threshold": "Écart RVB minimal avant de renvoyer une nouvelle couleur (évite le clignotement)."
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Light Sync Plus",
+        "data": {
+          "lights": "Lumières à synchroniser",
+          "source": "Source de la synchro écran",
+          "native_sync": "Activer les modes écran natifs (Govee DreamView, SignalRGB)",
+          "only_on": "Synchro écran : seulement les lumières déjà allumées",
+          "brightness": "Luminosité",
+          "interval": "Intervalle de lecture de la source",
+          "slow_interval": "Intervalle minimum pour les lumières cloud",
+          "transition": "Transition",
+          "threshold": "Seuil de changement de couleur"
+        },
+        "data_description": {
+          "lights": "Une seule entité par lampe physique (évite les doublons Matter/HomeKit, Tuya cloud/local…).",
+          "source": "Lecteur média (couleur de la pochette/vignette), caméra filmant la TV, image, ou lumière dont on copie la couleur.",
+          "native_sync": "Les lumières qui ont « Video: Movie » ou « Screen Ambience » suivent l'écran elles-mêmes, en temps réel.",
+          "only_on": "Si désactivé, la synchro allume aussi les lumières éteintes.",
+          "slow_interval": "Tuya et Govee cloud limitent le nombre de requêtes : ces lumières sont mises à jour moins souvent.",
+          "threshold": "Écart RVB minimal avant de renvoyer une nouvelle couleur (évite le clignotement)."
+        }
+      }
+    }
+  },
+  "entity": {
+    "switch": {
+      "synchro_ecran": {
+        "name": "Synchro écran"
+      }
+    },
+    "select": {
+      "ambiance": {
+        "name": "Ambiance"
+      }
+    },
+    "number": {
+      "luminosite_synchro": {
+        "name": "Luminosité synchro"
+      }
+    },
+    "sensor": {
+      "couleur_actuelle": {
+        "name": "Couleur synchro"
+      }
+    }
+  },
+  "services": {
+    "appliquer_ambiance": {
+      "name": "Appliquer une ambiance",
+      "description": "Applique une ambiance à toutes les lumières (coupe la synchro écran).",
+      "fields": {
+        "ambiance": {
+          "name": "Ambiance",
+          "description": "cinema, gaming, neon, aurore, fete, detente, lecture, nuit ou eteint."
+        }
+      }
+    },
+    "synchroniser_couleur": {
+      "name": "Synchroniser une couleur",
+      "description": "Met toutes les lumières sur la même couleur.",
+      "fields": {
+        "rgb_color": {
+          "name": "Couleur",
+          "description": "Couleur RVB."
+        },
+        "brightness_pct": {
+          "name": "Luminosité",
+          "description": "Luminosité en %."
+        }
+      }
+    }
+  }
+}

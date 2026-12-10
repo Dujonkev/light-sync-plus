@@ -1,0 +1,77 @@
+# Light Sync Plus
+
+Intégration Home Assistant pour **synchroniser toutes les lumières de la maison** :
+
+- **Synchro écran (TV / PC)** : les lumières suivent les couleurs de ce que tu regardes.
+  - Les lumières qui ont un mode écran natif le lancent elles-mêmes, en temps réel :
+    Govee DreamView (`Video: Movie`) et SignalRGB (`Screen Ambience`).
+  - Toutes les autres (Hue, WLED, Zigbee2MQTT, Tuya, Twinkly…) prennent la **couleur dominante**
+    de la source : pochette/vignette d'un lecteur média, image d'une caméra qui filme la TV,
+    ou couleur d'une autre lumière.
+  - Les lumières cloud (Tuya, Govee cloud) sont mises à jour moins souvent pour éviter les limites de requêtes.
+- **Ambiances pour toute la maison** : Cinéma, Gaming néon, Néon, Aurore boréale, Soirée, Détente,
+  Lecture, Nuit, Tout éteindre. Chaque lumière utilise son propre effet si elle en a un
+  (Govee, SignalRGB, WLED), sinon une couleur de la palette.
+
+## Installation (HACS)
+
+1. HACS → ⋮ → **Dépôts personnalisés** → `https://github.com/Dujonkev/light-sync-plus`, catégorie **Intégration**.
+2. Installe **Light Sync Plus**, puis redémarre Home Assistant.
+3. **Paramètres → Appareils et services → Ajouter une intégration → Light Sync Plus**.
+
+Installation manuelle : copie `custom_components/light_sync_plus` dans `/config/custom_components/`, puis redémarre.
+
+## Réglages
+
+| Réglage | Rôle |
+|---|---|
+| Lumières à synchroniser | Une seule entité par lampe physique (pas les doublons Matter/HomeKit ou Tuya cloud + local) |
+| Source de la synchro écran | `media_player` (pochette), `camera`, `image` ou `light` |
+| Modes écran natifs | Lance DreamView / Screen Ambience quand la synchro démarre |
+| Seulement les lumières allumées | La synchro écran ne rallume pas les lampes éteintes |
+| Intervalle / intervalle cloud | Fréquence de lecture de la source / minimum entre deux envois Tuya-Govee cloud |
+| Seuil de changement | Écart de couleur minimal avant de renvoyer une commande (anti-clignotement) |
+
+Tout se modifie ensuite via **Configurer** sur l'intégration.
+
+## Entités
+
+- `switch` **Synchro écran**
+- `select` **Ambiance**
+- `number` **Luminosité synchro**
+- `sensor` **Couleur synchro** (`#RRVVBB`, attributs : `rgb_color`, source, dernière mise à jour)
+
+## Services
+
+```yaml
+action: light_sync_plus.appliquer_ambiance
+data:
+  ambiance: gaming   # cinema, gaming, neon, aurore, fete, detente, lecture, nuit, eteint
+```
+
+```yaml
+action: light_sync_plus.synchroniser_couleur
+data:
+  rgb_color: [255, 0, 200]
+  brightness_pct: 70
+```
+
+## Exemple d'automatisation
+
+```yaml
+alias: Synchro auto quand la TV joue
+triggers:
+  - trigger: state
+    entity_id: media_player.tv_salon
+    to: playing
+actions:
+  - action: switch.turn_on
+    target:
+      entity_id: switch.synchro_lumieres_synchro_ecran
+```
+
+## Limites
+
+- HA n'a pas accès à l'image affichée à l'écran en direct : la couleur vient de la pochette/vignette
+  ou d'une caméra. Le vrai temps réel reste assuré par les modes natifs (Govee DreamView, SignalRGB).
+- Une lampe infrarouge (Broadlink) ou on/off n'a pas de couleur : elle est seulement allumée/éteinte.

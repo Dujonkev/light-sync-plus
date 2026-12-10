@@ -1,0 +1,104 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Light Sync Plus",
+        "description": "Sync all your lights with the TV / PC and apply scenes to the whole house.",
+        "data": {
+          "name": "Name",
+          "lights": "Lights to sync",
+          "source": "Screen sync source",
+          "native_sync": "Enable native screen modes (Govee DreamView, SignalRGB)",
+          "only_on": "Screen sync: only lights that are already on",
+          "brightness": "Brightness",
+          "interval": "Source read interval",
+          "slow_interval": "Minimum interval for cloud lights",
+          "transition": "Transition",
+          "threshold": "Color change threshold"
+        },
+        "data_description": {
+          "lights": "One entity per physical lamp (avoid Matter/HomeKit, Tuya cloud/local duplicates).",
+          "source": "Media player (artwork color), camera filming the TV, image, or a light whose color is copied.",
+          "native_sync": "Lights offering 'Video: Movie' or 'Screen Ambience' follow the screen themselves, in real time.",
+          "only_on": "If disabled, screen sync also turns on lights that are off.",
+          "slow_interval": "Tuya and Govee cloud rate-limit requests: these lights are updated less often.",
+          "threshold": "Minimum RGB difference before sending a new color (avoids flicker)."
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Light Sync Plus",
+        "data": {
+          "lights": "Lights to sync",
+          "source": "Screen sync source",
+          "native_sync": "Enable native screen modes (Govee DreamView, SignalRGB)",
+          "only_on": "Screen sync: only lights that are already on",
+          "brightness": "Brightness",
+          "interval": "Source read interval",
+          "slow_interval": "Minimum interval for cloud lights",
+          "transition": "Transition",
+          "threshold": "Color change threshold"
+        },
+        "data_description": {
+          "lights": "One entity per physical lamp (avoid Matter/HomeKit, Tuya cloud/local duplicates).",
+          "source": "Media player (artwork color), camera filming the TV, image, or a light whose color is copied.",
+          "native_sync": "Lights offering 'Video: Movie' or 'Screen Ambience' follow the screen themselves, in real time.",
+          "only_on": "If disabled, screen sync also turns on lights that are off.",
+          "slow_interval": "Tuya and Govee cloud rate-limit requests: these lights are updated less often.",
+          "threshold": "Minimum RGB difference before sending a new color (avoids flicker)."
+        }
+      }
+    }
+  },
+  "entity": {
+    "switch": {
+      "synchro_ecran": {
+        "name": "Screen sync"
+      }
+    },
+    "select": {
+      "ambiance": {
+        "name": "Ambiance"
+      }
+    },
+    "number": {
+      "luminosite_synchro": {
+        "name": "Sync brightness"
+      }
+    },
+    "sensor": {
+      "couleur_actuelle": {
+        "name": "Sync color"
+      }
+    }
+  },
+  "services": {
+    "appliquer_ambiance": {
+      "name": "Apply ambiance",
+      "description": "Apply an ambiance to all lights (stops screen sync).",
+      "fields": {
+        "ambiance": {
+          "name": "Ambiance",
+          "description": "cinema, gaming, neon, aurore, fete, detente, lecture, nuit or eteint."
+        }
+      }
+    },
+    "synchroniser_couleur": {
+      "name": "Sync a color",
+      "description": "Set every light to the same color.",
+      "fields": {
+        "rgb_color": {
+          "name": "Color",
+          "description": "RGB color."
+        },
+        "brightness_pct": {
+          "name": "Brightness",
+          "description": "Brightness in %."
+        }
+      }
+    }
+  }
+}
