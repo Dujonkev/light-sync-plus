@@ -24,14 +24,18 @@ async def _setup(hass, source="light.source"):
     hass.states.async_set("light.off", "off", {"supported_color_modes": ["rgb"]})
     hass.states.async_set("light.plafond", "on", {"supported_color_modes": ["rgb"]})
     hass.states.async_set(
-        "light.govee", "on",
+        "light.govee",
+        "on",
         {"supported_color_modes": ["rgb"], "effect_list": ["Video: Movie", "Scene: Party-A"]},
     )
     hass.states.async_set("light.source", "on", {"rgb_color": (0, 0, 255)})
     entry = MockConfigEntry(
-        domain=DOMAIN, title="Synchro",
-        data={"lights": ["light.hue", "light.white", "light.off", "light.plafond", "light.govee"],
-              "source": source},
+        domain=DOMAIN,
+        title="Synchro",
+        data={
+            "lights": ["light.hue", "light.white", "light.off", "light.plafond", "light.govee"],
+            "source": source,
+        },
     )
     entry.add_to_hass(hass)
     on = async_mock_service(hass, "light", "turn_on")
@@ -91,7 +95,9 @@ async def test_ambiance(hass):
     assert hass.states.get(select).state == "Soirée"
 
     on.clear()
-    await hass.services.async_call(DOMAIN, "appliquer_ambiance", {"ambiance": "cinema"}, blocking=True)
+    await hass.services.async_call(
+        DOMAIN, "appliquer_ambiance", {"ambiance": "cinema"}, blocking=True
+    )
     await hass.async_block_till_done()
     assert any(c.data["entity_id"] == "light.plafond" for c in off)  # plafond éteint
     by = {c.data["entity_id"]: c.data for c in on}
@@ -102,7 +108,10 @@ async def test_ambiance(hass):
 async def test_sync_color_service(hass):
     _, on, _ = await _setup(hass)
     await hass.services.async_call(
-        DOMAIN, "synchroniser_couleur", {"rgb_color": [0, 255, 0], "brightness_pct": 40}, blocking=True
+        DOMAIN,
+        "synchroniser_couleur",
+        {"rgb_color": [0, 255, 0], "brightness_pct": 40},
+        blocking=True,
     )
     by = {c.data["entity_id"]: c.data for c in on}
     assert by["light.off"]["rgb_color"] == [0, 255, 0]

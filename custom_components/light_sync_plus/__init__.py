@@ -52,9 +52,7 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
     async def apply_ambiance(call: ServiceCall) -> None:
         found = ambiance_by_name(call.data[ATTR_AMBIANCE])
         if found is None:
-            raise ServiceValidationError(
-                f"Ambiance inconnue. Choix : {', '.join(AMBIANCES)}"
-            )
+            raise ServiceValidationError(f"Ambiance inconnue. Choix : {', '.join(AMBIANCES)}")
         for manager in _managers(hass):
             await manager.async_apply_ambiance(found[0])
 
@@ -71,9 +69,7 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
     hass.services.async_register(
         DOMAIN, SERVICE_APPLY_AMBIANCE, apply_ambiance, schema=SCHEMA_AMBIANCE
     )
-    hass.services.async_register(
-        DOMAIN, SERVICE_SYNC_COLOR, sync_color, schema=SCHEMA_COLOR
-    )
+    hass.services.async_register(DOMAIN, SERVICE_SYNC_COLOR, sync_color, schema=SCHEMA_COLOR)
     return True
 
 

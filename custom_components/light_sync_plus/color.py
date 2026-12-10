@@ -16,7 +16,7 @@ def dominant_color(data: bytes) -> tuple[tuple[int, int, int], float] | None:
     """
     try:
         img = Image.open(io.BytesIO(data)).convert("RGB")
-    except Exception:  # noqa: BLE001 - image illisible
+    except Exception:  # image illisible
         return None
 
     img.thumbnail((96, 96))
@@ -56,7 +56,7 @@ def color_distance(a: tuple[int, int, int] | None, b: tuple[int, int, int] | Non
     """Distance euclidienne simple entre deux couleurs."""
     if a is None or b is None:
         return 999.0
-    return sum((x - y) ** 2 for x, y in zip(a, b)) ** 0.5
+    return sum((x - y) ** 2 for x, y in zip(a, b, strict=True)) ** 0.5
 
 
 def rgb_to_kelvin(rgb: tuple[int, int, int]) -> int:

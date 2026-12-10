@@ -19,7 +19,6 @@ async def async_setup_entry(
 class SyncBrightness(LightSyncEntity, RestoreNumber):
     """Luminosité utilisée pendant la synchro écran."""
 
-    _attr_icon = "mdi:brightness-6"
     _attr_native_min_value = 1
     _attr_native_max_value = 100
     _attr_native_step = 1

@@ -20,8 +20,6 @@ async def async_setup_entry(
 class ScreenSyncSwitch(LightSyncEntity, SwitchEntity):
     """Active la synchro des lumières avec la TV / le PC."""
 
-    _attr_icon = "mdi:television-ambient-light"
-
     @property
     def is_on(self) -> bool:
         return self.manager.sync_enabled

@@ -49,7 +49,10 @@ SOURCE_SELECTOR = selector.EntitySelector(
 def _num(min_: float, max_: float, step: float, unit: str) -> selector.NumberSelector:
     return selector.NumberSelector(
         selector.NumberSelectorConfig(
-            min=min_, max=max_, step=step, unit_of_measurement=unit,
+            min=min_,
+            max=max_,
+            step=step,
+            unit_of_measurement=unit,
             mode=selector.NumberSelectorMode.BOX,
         )
     )
@@ -60,9 +63,7 @@ def _options_schema(values: dict[str, Any]) -> vol.Schema:
     return vol.Schema(
         {
             vol.Required(CONF_LIGHTS, default=values.get(CONF_LIGHTS, [])): LIGHTS_SELECTOR,
-            vol.Optional(
-                CONF_SOURCE, description={"suggested_value": source}
-            ): SOURCE_SELECTOR,
+            vol.Optional(CONF_SOURCE, description={"suggested_value": source}): SOURCE_SELECTOR,
             vol.Required(
                 CONF_NATIVE_SYNC, default=values.get(CONF_NATIVE_SYNC, DEFAULT_NATIVE_SYNC)
             ): selector.BooleanSelector(),
@@ -72,9 +73,9 @@ def _options_schema(values: dict[str, Any]) -> vol.Schema:
             vol.Required(
                 CONF_BRIGHTNESS, default=values.get(CONF_BRIGHTNESS, DEFAULT_BRIGHTNESS)
             ): _num(1, 100, 1, "%"),
-            vol.Required(
-                CONF_INTERVAL, default=values.get(CONF_INTERVAL, DEFAULT_INTERVAL)
-            ): _num(1, 60, 1, "s"),
+            vol.Required(CONF_INTERVAL, default=values.get(CONF_INTERVAL, DEFAULT_INTERVAL)): _num(
+                1, 60, 1, "s"
+            ),
             vol.Required(
                 CONF_SLOW_INTERVAL,
                 default=values.get(CONF_SLOW_INTERVAL, DEFAULT_SLOW_INTERVAL),

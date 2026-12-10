@@ -20,8 +20,6 @@ async def async_setup_entry(
 class CurrentColorSensor(LightSyncEntity, SensorEntity):
     """Dernière couleur envoyée aux lumières (#RRVVBB)."""
 
-    _attr_icon = "mdi:eyedropper-variant"
-
     @property
     def native_value(self) -> str | None:
         rgb = self.manager.current_rgb

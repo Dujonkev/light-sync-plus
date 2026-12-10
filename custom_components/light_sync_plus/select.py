@@ -19,7 +19,6 @@ async def async_setup_entry(
 class AmbianceSelect(LightSyncEntity, SelectEntity):
     """Applique une ambiance à toute la maison."""
 
-    _attr_icon = "mdi:palette"
     _attr_options = [NO_AMBIANCE, *(a.name for a in AMBIANCES.values())]
 
     @property

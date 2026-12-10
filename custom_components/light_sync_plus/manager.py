@@ -123,15 +123,11 @@ class LightSyncManager:
 
         interval = max(1, int(self._opt(CONF_INTERVAL, DEFAULT_INTERVAL)))
         self._unsubs.append(
-            async_track_time_interval(
-                self.hass, self._async_tick, timedelta(seconds=interval)
-            )
+            async_track_time_interval(self.hass, self._async_tick, timedelta(seconds=interval))
         )
         if self.source:
             self._unsubs.append(
-                async_track_state_change_event(
-                    self.hass, [self.source], self._async_source_changed
-                )
+                async_track_state_change_event(self.hass, [self.source], self._async_source_changed)
             )
         self._notify()
         await self._async_tick()
@@ -157,9 +153,7 @@ class LightSyncManager:
             if effect is None:
                 continue
             self._native_lights.add(entity_id)
-            calls.append(
-                self._turn_on({ATTR_ENTITY_ID: entity_id, ATTR_EFFECT: effect})
-            )
+            calls.append(self._turn_on({ATTR_ENTITY_ID: entity_id, ATTR_EFFECT: effect}))
         if calls:
             await asyncio.gather(*calls, return_exceptions=True)
             _LOGGER.debug("Modes natifs écran activés : %s", self._native_lights)
@@ -228,7 +222,7 @@ class LightSyncManager:
                     _LOGGER.debug("Image source HTTP %s : %s", resp.status, url)
                     return None
                 return await resp.read()
-        except (TimeoutError, OSError, Exception) as err:  # noqa: BLE001
+        except Exception as err:  # réseau, délai, réponse invalide
             _LOGGER.debug("Impossible de lire l'image source : %s", err)
             return None
 
@@ -281,9 +275,7 @@ class LightSyncManager:
             data[ATTR_COLOR_TEMP_KELVIN] = kelvin
         elif modes & COLOR_MODES_RGB:
             if rgb is None and kelvin is not None:
-                rgb = tuple(
-                    round(c) for c in color_util.color_temperature_to_rgb(kelvin)
-                )
+                rgb = tuple(round(c) for c in color_util.color_temperature_to_rgb(kelvin))
             if rgb is not None:
                 data[ATTR_RGB_COLOR] = list(rgb)
         elif ColorMode.COLOR_TEMP in modes and rgb is not None:
@@ -293,7 +285,7 @@ class LightSyncManager:
     async def _turn_on(self, data: dict[str, Any]) -> None:
         try:
             await self.hass.services.async_call("light", "turn_on", data, blocking=True)
-        except Exception as err:  # noqa: BLE001 - une lampe en panne ne bloque pas les autres
+        except Exception as err:  # une lampe en panne ne bloque pas les autres
             _LOGGER.warning("Échec sur %s : %s", data.get(ATTR_ENTITY_ID), err)
 
     async def _turn_off(self, entity_id: str) -> None:
@@ -301,7 +293,7 @@ class LightSyncManager:
             await self.hass.services.async_call(
                 "light", "turn_off", {ATTR_ENTITY_ID: entity_id}, blocking=True
             )
-        except Exception as err:  # noqa: BLE001
+        except Exception as err:
             _LOGGER.warning("Échec extinction %s : %s", entity_id, err)
 
     # --------------------------------------------------------------- ambiances
@@ -340,9 +332,7 @@ class LightSyncManager:
                 rgb = ambiance.palette[palette_index % len(ambiance.palette)]
                 palette_index += 1
             calls.append(
-                self._turn_on(
-                    self._color_data(state, rgb, ambiance.kelvin, ambiance.brightness)
-                )
+                self._turn_on(self._color_data(state, rgb, ambiance.kelvin, ambiance.brightness))
             )
 
         await asyncio.gather(*calls, return_exceptions=True)

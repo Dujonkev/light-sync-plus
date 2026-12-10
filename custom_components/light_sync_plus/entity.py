@@ -31,7 +31,5 @@ class LightSyncEntity(Entity):
 
     async def async_added_to_hass(self) -> None:
         self.async_on_remove(
-            async_dispatcher_connect(
-                self.hass, self.manager.signal, self.async_write_ha_state
-            )
+            async_dispatcher_connect(self.hass, self.manager.signal, self.async_write_ha_state)
         )
