@@ -1,0 +1,82 @@
+blueprint:
+  name: Light Sync Plus – Alerte lumineuse sur détection
+  description: >-
+    Les lumières clignotent (rouge par défaut) quand un capteur se déclenche :
+    personne détectée par Frigate, sonnette, porte… puis reviennent exactement
+    comme avant.
+  domain: automation
+  author: Dujonkev
+  source_url: https://github.com/Dujonkev/light-sync-plus/blob/main/blueprints/automation/light_sync_plus/alerte_detection.yaml
+  homeassistant:
+    min_version: 2024.12.0
+  input:
+    capteur:
+      name: Capteur déclencheur
+      description: Par exemple binary_sensor.parking_scooter_person_occupancy (Frigate).
+      selector:
+        entity:
+          filter:
+            - domain: [binary_sensor, input_boolean, event]
+    couleur:
+      name: Couleur
+      default: [255, 0, 0]
+      selector:
+        color_rgb:
+    clignotements:
+      name: Nombre de clignotements
+      default: 3
+      selector:
+        number:
+          min: 1
+          max: 10
+    lumieres:
+      name: Lumières (vide = toutes les lumières locales)
+      default: []
+      selector:
+        entity:
+          filter:
+            - domain: light
+          multiple: true
+    pause:
+      name: Pas plus d'une alerte toutes les…
+      default: 2
+      selector:
+        number:
+          min: 0
+          max: 60
+          unit_of_measurement: min
+
+variables:
+  lumieres: !input lumieres
+
+triggers:
+  - trigger: state
+    entity_id: !input capteur
+    not_from: [unavailable, unknown]
+
+conditions:
+  - condition: template
+    value_template: >-
+      {{ trigger.to_state.domain == 'event'
+         or (trigger.to_state.state == 'on' and trigger.from_state.state == 'off') }}
+
+actions:
+  - if:
+      - condition: template
+        value_template: "{{ lumieres | count > 0 }}"
+    then:
+      - action: light_sync_plus.alerte_lumineuse
+        data:
+          couleur: !input couleur
+          clignotements: !input clignotements
+          lumieres: !input lumieres
+    else:
+      - action: light_sync_plus.alerte_lumineuse
+        data:
+          couleur: !input couleur
+          clignotements: !input clignotements
+  - delay:
+      minutes: !input pause
+
+mode: single
+max_exceeded: silent

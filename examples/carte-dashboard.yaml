@@ -1,0 +1,75 @@
+# Carte « Light Sync Plus » prête à l'emploi (cartes natives de Home Assistant uniquement).
+# Tableau de bord → ✏️ Modifier → + Ajouter une carte → Manuel, puis colle ce YAML.
+type: vertical-stack
+cards:
+  - type: heading
+    heading: Lumières synchronisées
+    icon: mdi:television-ambient-light
+    badges:
+      - type: entity
+        entity: sensor.synchro_lumieres_couleur_synchro
+        show_state: true
+        color: accent
+  - type: grid
+    columns: 2
+    square: false
+    cards:
+      - type: tile
+        entity: switch.synchro_lumieres_synchro_ecran
+        name: Synchro écran
+        color: purple
+        vertical: true
+        features_position: bottom
+        features:
+          - type: toggle
+      - type: tile
+        entity: switch.synchro_lumieres_lumiere_selon_l_heure
+        name: Selon l'heure
+        color: amber
+        vertical: true
+        features_position: bottom
+        features:
+          - type: toggle
+  - type: tile
+    entity: select.synchro_lumieres_ambiance
+    name: Ambiance
+    color: pink
+    features_position: bottom
+    features:
+      - type: select-options
+  - type: tile
+    entity: number.synchro_lumieres_luminosite_synchro
+    name: Luminosité de la synchro
+    color: cyan
+    features_position: bottom
+    features:
+      - type: numeric-input
+        style: slider
+  - type: grid
+    columns: 3
+    square: false
+    cards:
+      - type: button
+        name: Cinéma
+        icon: mdi:movie-open
+        tap_action:
+          action: perform-action
+          perform_action: light_sync_plus.appliquer_ambiance
+          data:
+            ambiance: cinema
+      - type: button
+        name: Gaming
+        icon: mdi:gamepad-variant
+        tap_action:
+          action: perform-action
+          perform_action: light_sync_plus.appliquer_ambiance
+          data:
+            ambiance: gaming
+      - type: button
+        name: Tout éteindre
+        icon: mdi:lightbulb-off
+        tap_action:
+          action: perform-action
+          perform_action: light_sync_plus.appliquer_ambiance
+          data:
+            ambiance: eteint

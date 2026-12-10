@@ -61,6 +61,9 @@
     "switch": {
       "synchro_ecran": {
         "name": "Screen sync"
+      },
+      "lumiere_selon_heure": {
+        "name": "Light by time of day"
       }
     },
     "select": {
@@ -134,6 +137,42 @@
         "nom": {
           "name": "Name",
           "description": "Ambiance name."
+        }
+      }
+    },
+    "alerte_lumineuse": {
+      "name": "Light alert",
+      "description": "Flashes the lights (red by default) then restores their exact previous state. Without a list: only fast local lights.",
+      "fields": {
+        "couleur": {
+          "name": "Color",
+          "description": "Flash color."
+        },
+        "clignotements": {
+          "name": "Flashes",
+          "description": "Number of flashes."
+        },
+        "lumieres": {
+          "name": "Lights",
+          "description": "Empty = all local lights of the integration."
+        }
+      }
+    },
+    "reveil": {
+      "name": "Wake-up light",
+      "description": "Slowly brightens the lights, from orange to white, like a sunrise.",
+      "fields": {
+        "lumieres": {
+          "name": "Lights",
+          "description": "Lights to turn on (e.g. bedroom)."
+        },
+        "duree": {
+          "name": "Duration",
+          "description": "Minutes to reach the final brightness."
+        },
+        "luminosite": {
+          "name": "Final brightness",
+          "description": "In %."
         }
       }
     }

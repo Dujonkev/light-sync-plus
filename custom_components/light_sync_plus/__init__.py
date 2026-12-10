@@ -18,6 +18,8 @@ from .const import (
     SERVICE_APPLY_AMBIANCE,
     SERVICE_SYNC_COLOR,
     SERVICE_SAVE_AMBIANCE,
+    SERVICE_FLASH,
+    SERVICE_WAKE,
     SERVICE_DELETE_AMBIANCE,
     ATTR_NAME,
 )
@@ -104,6 +106,57 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
         DOMAIN, SERVICE_APPLY_AMBIANCE, apply_ambiance, schema=SCHEMA_AMBIANCE
     )
     hass.services.async_register(DOMAIN, SERVICE_SYNC_COLOR, sync_color, schema=SCHEMA_COLOR)
+
+    async def flash(call: ServiceCall) -> None:
+        for manager in _managers(hass):
+            await manager.async_flash(
+                tuple(call.data["couleur"]),
+                call.data["clignotements"],
+                call.data.get("lumieres"),
+            )
+
+    async def wake(call: ServiceCall) -> None:
+        managers = _managers(hass)
+        if managers:
+            hass.async_create_background_task(
+                managers[0].async_wake_up(
+                    call.data["lumieres"], call.data["duree"], call.data["luminosite"]
+                ),
+                "light_sync_plus_reveil",
+            )
+
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_FLASH,
+        flash,
+        schema=vol.Schema(
+            {
+                vol.Optional("couleur", default=[255, 0, 0]): vol.All(
+                    vol.Coerce(tuple), vol.ExactSequence((cv.byte, cv.byte, cv.byte))
+                ),
+                vol.Optional("clignotements", default=3): vol.All(
+                    vol.Coerce(int), vol.Range(min=1, max=10)
+                ),
+                vol.Optional("lumieres"): cv.entity_ids,
+            }
+        ),
+    )
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_WAKE,
+        wake,
+        schema=vol.Schema(
+            {
+                vol.Required("lumieres"): cv.entity_ids,
+                vol.Optional("duree", default=20): vol.All(
+                    vol.Coerce(float), vol.Range(min=1, max=120)
+                ),
+                vol.Optional("luminosite", default=80): vol.All(
+                    vol.Coerce(int), vol.Range(min=1, max=100)
+                ),
+            }
+        ),
+    )
     return True
 
 

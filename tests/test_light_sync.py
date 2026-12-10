@@ -178,3 +178,75 @@ async def test_auto_sync_follows_player(hass):
     await hass.async_block_till_done()
     assert hass.states.get(switch).state == "off"
     assert await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_flash_then_restore(hass):
+    from unittest.mock import patch
+
+    _, on, off = await _setup(hass)
+    hass.states.async_set(
+        "light.hue",
+        "on",
+        {
+            "supported_color_modes": ["color_temp", "xy"],
+            "color_mode": "color_temp",
+            "color_temp_kelvin": 3000,
+            "brightness": 90,
+        },
+    )
+    with (
+        patch("custom_components.light_sync_plus.manager.FLASH_ON", 0),
+        patch("custom_components.light_sync_plus.manager.FLASH_OFF", 0),
+    ):
+        await hass.services.async_call(
+            DOMAIN,
+            "alerte_lumineuse",
+            {"clignotements": 2, "lumieres": ["light.hue"]},
+            blocking=True,
+        )
+    hue_on = [c.data for c in on if c.data["entity_id"] == "light.hue"]
+    assert [d.get("rgb_color") for d in hue_on[:2]] == [[255, 0, 0], [255, 0, 0]]
+    # Dernier appel : l'état d'avant est remis.
+    assert hue_on[-1]["color_temp_kelvin"] == 3000
+    assert hue_on[-1]["brightness"] == 90
+    assert len([c for c in off if c.data["entity_id"] == "light.hue"]) == 2
+
+
+async def test_circadian_switch(hass):
+    from custom_components.light_sync_plus.manager import LightSyncManager
+
+    assert LightSyncManager.circadian_kelvin(-10, 23) == 2200
+    assert LightSyncManager.circadian_kelvin(40, 12) == 5000
+    assert 2200 < LightSyncManager.circadian_kelvin(10, 18) < 5000
+
+    _, on, _ = await _setup(hass)
+    hass.states.async_set("sun.sun", "above_horizon", {"elevation": 45})
+    from homeassistant.helpers import entity_registry as er
+
+    switch = next(
+        e.entity_id
+        for e in er.async_get(hass).entities.values()
+        if e.unique_id.endswith("lumiere_selon_heure")
+    )
+    on.clear()
+    await hass.services.async_call("switch", "turn_on", {"entity_id": switch}, blocking=True)
+    await hass.async_block_till_done()
+    by = {c.data["entity_id"]: c.data for c in on}
+    assert by["light.white"]["color_temp_kelvin"] == 5000
+    assert "brightness_pct" not in by["light.white"]
+    assert "light.govee" not in by or "effect" not in by["light.govee"]
+    assert hass.states.get(switch).attributes["temperature_kelvin"] == 5000
+    await hass.services.async_call("switch", "turn_off", {"entity_id": switch}, blocking=True)
+
+
+async def test_wake_up(hass):
+    from unittest.mock import patch
+
+    _, on, _ = await _setup(hass)
+    on.clear()
+    manager = hass.config_entries.async_entries(DOMAIN)[0].runtime_data
+    with patch("custom_components.light_sync_plus.manager.WAKE_STEP_S", 0.01):
+        await manager.async_wake_up(["light.white"], minutes=0.05, brightness=60)
+    levels = [c.data["brightness_pct"] for c in on if c.data["entity_id"] == "light.white"]
+    assert levels == sorted(levels)
+    assert levels[-1] == 60

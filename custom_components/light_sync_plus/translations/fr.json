@@ -61,6 +61,9 @@
     "switch": {
       "synchro_ecran": {
         "name": "Synchro écran"
+      },
+      "lumiere_selon_heure": {
+        "name": "Lumière selon l'heure"
       }
     },
     "select": {
@@ -134,6 +137,42 @@
         "nom": {
           "name": "Nom",
           "description": "Nom de l'ambiance."
+        }
+      }
+    },
+    "alerte_lumineuse": {
+      "name": "Alerte lumineuse",
+      "description": "Fait clignoter les lumières (rouge par défaut) puis remet exactement leur état d'avant. Sans liste : seulement les lumières locales, rapides.",
+      "fields": {
+        "couleur": {
+          "name": "Couleur",
+          "description": "Couleur du clignotement."
+        },
+        "clignotements": {
+          "name": "Clignotements",
+          "description": "Nombre de clignotements."
+        },
+        "lumieres": {
+          "name": "Lumières",
+          "description": "Vide = toutes les lumières locales de l'intégration."
+        }
+      }
+    },
+    "reveil": {
+      "name": "Réveil progressif",
+      "description": "Monte doucement les lumières, du orangé au blanc, comme un lever de soleil.",
+      "fields": {
+        "lumieres": {
+          "name": "Lumières",
+          "description": "Lumières à allumer (ex. chambre)."
+        },
+        "duree": {
+          "name": "Durée",
+          "description": "Minutes pour arriver à la luminosité finale."
+        },
+        "luminosite": {
+          "name": "Luminosité finale",
+          "description": "En %."
         }
       }
     }

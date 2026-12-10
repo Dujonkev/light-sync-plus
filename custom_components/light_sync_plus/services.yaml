@@ -44,3 +44,42 @@ supprimer_ambiance:
       example: "Soirée canapé"
       selector:
         text:
+alerte_lumineuse:
+  fields:
+    couleur:
+      default: [255, 0, 0]
+      selector:
+        color_rgb:
+    clignotements:
+      default: 3
+      selector:
+        number:
+          min: 1
+          max: 10
+    lumieres:
+      selector:
+        entity:
+          domain: light
+          multiple: true
+reveil:
+  fields:
+    lumieres:
+      required: true
+      selector:
+        entity:
+          domain: light
+          multiple: true
+    duree:
+      default: 20
+      selector:
+        number:
+          min: 1
+          max: 120
+          unit_of_measurement: min
+    luminosite:
+      default: 80
+      selector:
+        number:
+          min: 1
+          max: 100
+          unit_of_measurement: "%"

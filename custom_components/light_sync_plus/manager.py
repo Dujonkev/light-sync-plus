@@ -67,6 +67,10 @@ from .const import (
 
 _LOGGER = logging.getLogger(__name__)
 
+FLASH_ON = 0.6
+FLASH_OFF = 0.4
+WAKE_STEP_S = 30
+
 COLOR_MODES_RGB = {
     ColorMode.RGB,
     ColorMode.RGBW,
@@ -93,6 +97,10 @@ class LightSyncManager:
         self._unsubs: list[CALLBACK_TYPE] = []
         self._lock = asyncio.Lock()
         self._auto_unsub: CALLBACK_TYPE | None = None
+        self._circadian_unsub: CALLBACK_TYPE | None = None
+        self.circadian = False
+        self.circadian_kelvin_now: int | None = None
+        self.alerting = False
         self.custom: dict[str, dict[str, dict[str, Any]]] = {}
         self._store: Store[dict[str, Any]] = Store(
             hass, STORAGE_VERSION, f"{DOMAIN}.{entry.entry_id}"
@@ -131,8 +139,25 @@ class LightSyncManager:
         name = name.strip()
         if not name or name in AMBIANCES or name == NO_AMBIANCE:
             raise ValueError("Nom d'ambiance invalide ou déjà utilisé par une ambiance intégrée")
+        snapshot = self._snapshot(self.lights)
+        self.custom[name] = snapshot
+        await self._store.async_save({"ambiances": self.custom})
+        self._notify()
+
+    async def async_delete_custom(self, name: str) -> bool:
+        """Supprime une ambiance enregistrée."""
+        if self.custom.pop(name, None) is None:
+            return False
+        if self.ambiance == name:
+            self.ambiance = NO_AMBIANCE
+        await self._store.async_save({"ambiances": self.custom})
+        self._notify()
+        return True
+
+    def _snapshot(self, entity_ids: list[str]) -> dict[str, dict[str, Any]]:
+        """État restaurable des lumières (allumée, luminosité, couleur, effet)."""
         snapshot: dict[str, dict[str, Any]] = {}
-        for entity_id in self.lights:
+        for entity_id in entity_ids:
             state = self.hass.states.get(entity_id)
             if state is None or state.state == STATE_UNAVAILABLE:
                 continue
@@ -152,25 +177,11 @@ class LightSyncManager:
             elif attrs.get(ATTR_RGB_COLOR):
                 item[ATTR_RGB_COLOR] = list(attrs[ATTR_RGB_COLOR])
             snapshot[entity_id] = item
-        self.custom[name] = snapshot
-        await self._store.async_save({"ambiances": self.custom})
-        self._notify()
+        return snapshot
 
-    async def async_delete_custom(self, name: str) -> bool:
-        """Supprime une ambiance enregistrée."""
-        if self.custom.pop(name, None) is None:
-            return False
-        if self.ambiance == name:
-            self.ambiance = NO_AMBIANCE
-        await self._store.async_save({"ambiances": self.custom})
-        self._notify()
-        return True
-
-    async def _async_apply_custom(self, name: str) -> None:
+    async def _restore(self, snapshot: dict[str, dict[str, Any]]) -> None:
         calls = []
-        for entity_id, item in self.custom[name].items():
-            if entity_id not in self.lights:
-                continue
+        for entity_id, item in snapshot.items():
             if not item.get("on"):
                 calls.append(self._turn_off(entity_id))
                 continue
@@ -178,6 +189,9 @@ class LightSyncManager:
             data.update({k: v for k, v in item.items() if k != "on"})
             calls.append(self._turn_on(data))
         await asyncio.gather(*calls, return_exceptions=True)
+
+    async def _async_apply_custom(self, name: str) -> None:
+        await self._restore({e: i for e, i in self.custom[name].items() if e in self.lights})
         self.ambiance = name
         self.current_rgb = None
         self.last_update = dt_util.utcnow()
@@ -449,7 +463,136 @@ class LightSyncManager:
             await self.async_apply_color(self.current_rgb, self.brightness, sync_mode=True)
         self._notify()
 
+    # ------------------------------------------------------- alerte lumineuse
+    async def async_flash(
+        self,
+        rgb: tuple[int, int, int] = (255, 0, 0),
+        count: int = 3,
+        entity_ids: list[str] | None = None,
+    ) -> None:
+        """Fait clignoter les lumières puis remet exactement l'état d'avant.
+
+        Par défaut, seulement les lumières locales (rapides) : les lumières
+        cloud (Tuya, Govee cloud) répondent trop lentement pour clignoter.
+        """
+        targets = [
+            e
+            for e in (entity_ids or self.lights)
+            if (s := self.hass.states.get(e)) is not None
+            and s.state != STATE_UNAVAILABLE
+            and (entity_ids or not self._is_slow(e))
+        ]
+        if not targets:
+            return
+        snapshot = self._snapshot(targets)
+        was_syncing = self.sync_enabled
+        if was_syncing:
+            await self.async_stop_sync()
+        self.alerting = True
+        self._notify()
+        try:
+            for _ in range(max(1, count)):
+                await asyncio.gather(
+                    *(
+                        self._turn_on(
+                            {
+                                **self._color_data(self.hass.states.get(e), rgb, None, 100),
+                                ATTR_TRANSITION: 0,
+                            }
+                        )
+                        for e in targets
+                    ),
+                    return_exceptions=True,
+                )
+                await asyncio.sleep(FLASH_ON)
+                await asyncio.gather(*(self._turn_off(e) for e in targets), return_exceptions=True)
+                await asyncio.sleep(FLASH_OFF)
+        finally:
+            await self._restore(snapshot)
+            self.alerting = False
+            self._notify()
+            if was_syncing:
+                await self.async_start_sync()
+
+    # ------------------------------------------------- lumière selon l'heure
+    @staticmethod
+    def circadian_kelvin(elevation: float | None, hour: int) -> int:
+        """Température de couleur selon la hauteur du soleil (ou l'heure)."""
+        if elevation is None:
+            if 7 <= hour < 17:
+                return 4500
+            if 17 <= hour < 21:
+                return 3000
+            return 2200
+        if elevation <= -6:
+            return 2200
+        if elevation >= 30:
+            return 5000
+        # Interpolation entre crépuscule (-6°) et soleil haut (30°).
+        return int(2200 + (elevation + 6) / 36 * (5000 - 2200))
+
+    async def async_set_circadian(self, enabled: bool) -> None:
+        if self._circadian_unsub:
+            self._circadian_unsub()
+            self._circadian_unsub = None
+        self.circadian = enabled
+        if enabled:
+            self._circadian_unsub = async_track_time_interval(
+                self.hass, self._async_circadian_tick, timedelta(minutes=5)
+            )
+            await self._async_circadian_tick()
+        self._notify()
+
+    async def _async_circadian_tick(self, _now: datetime | None = None) -> None:
+        if self.sync_enabled or self.alerting or self.ambiance != NO_AMBIANCE:
+            return
+        sun = self.hass.states.get("sun.sun")
+        elevation = sun.attributes.get("elevation") if sun else None
+        kelvin = self.circadian_kelvin(elevation, dt_util.now().hour)
+        self.circadian_kelvin_now = kelvin
+        calls = []
+        for entity_id in self.lights:
+            state = self.hass.states.get(entity_id)
+            if state is None or state.state != STATE_ON or self._is_slow(entity_id):
+                continue
+            modes = set(state.attributes.get(ATTR_SUPPORTED_COLOR_MODES) or [])
+            if ColorMode.COLOR_TEMP not in modes and not modes & COLOR_MODES_RGB:
+                continue
+            if state.attributes.get(ATTR_EFFECT) not in (None, "none", "None"):
+                continue
+            data = self._color_data(state, None, kelvin, 0)
+            data.pop(ATTR_BRIGHTNESS_PCT, None)  # on garde la luminosité choisie
+            data[ATTR_TRANSITION] = 30
+            calls.append(self._turn_on(data))
+        await asyncio.gather(*calls, return_exceptions=True)
+        self._notify()
+
+    # ---------------------------------------------------------------- réveil
+    async def async_wake_up(
+        self, entity_ids: list[str], minutes: float = 20, brightness: int = 80
+    ) -> None:
+        """Monte doucement les lumières (lever de soleil) en `minutes`."""
+        steps = max(1, int(minutes * 60 // WAKE_STEP_S))
+        for step in range(1, steps + 1):
+            ratio = step / steps
+            kelvin = int(2000 + ratio * 2000)
+            level = max(1, round(brightness * ratio))
+            calls = []
+            for entity_id in entity_ids:
+                state = self.hass.states.get(entity_id)
+                if state is None or state.state == STATE_UNAVAILABLE:
+                    continue
+                data = self._color_data(state, None, kelvin, level)
+                data[ATTR_TRANSITION] = min(WAKE_STEP_S, 10)
+                calls.append(self._turn_on(data))
+            await asyncio.gather(*calls, return_exceptions=True)
+            if step < steps:
+                await asyncio.sleep(WAKE_STEP_S)
+
     async def async_shutdown(self) -> None:
+        if self._circadian_unsub:
+            self._circadian_unsub()
+            self._circadian_unsub = None
         if self._auto_unsub:
             self._auto_unsub()
             self._auto_unsub = None

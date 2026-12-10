@@ -6,6 +6,12 @@
         "state": {
           "off": "mdi:television-off"
         }
+      },
+      "lumiere_selon_heure": {
+        "default": "mdi:theme-light-dark",
+        "state": {
+          "off": "mdi:white-balance-sunny"
+        }
       }
     },
     "select": {
@@ -49,6 +55,12 @@
     },
     "supprimer_ambiance": {
       "service": "mdi:delete"
+    },
+    "alerte_lumineuse": {
+      "service": "mdi:alarm-light"
+    },
+    "reveil": {
+      "service": "mdi:weather-sunset-up"
     }
   }
 }

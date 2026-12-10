@@ -20,6 +20,12 @@ Intégration Home Assistant pour **synchroniser toutes les lumières de la maiso
 - **Tes propres ambiances** : règle tes lumières comme tu veux, puis
   `light_sync_plus.enregistrer_ambiance` avec un nom ; l'ambiance apparaît dans la liste « Ambiance ».
 
+- **Alerte lumineuse** : `light_sync_plus.alerte_lumineuse` fait clignoter les lumières (rouge par défaut)
+  puis remet exactement leur état d'avant. Blueprint fourni pour Frigate, une sonnette, une porte…
+- **Lumière selon l'heure** (interrupteur) : blanc froid quand le soleil est haut, de plus en plus chaud
+  le soir. Ne touche que les lumières déjà allumées et garde leur luminosité.
+- **Réveil progressif** : `light_sync_plus.reveil` monte doucement les lumières, de l'orangé au blanc.
+
 ## Installation (HACS)
 
 1. HACS → ⋮ → **Dépôts personnalisés** → `https://github.com/Dujonkev/light-sync-plus`, catégorie **Intégration**.
@@ -67,6 +73,23 @@ data:
 action: light_sync_plus.enregistrer_ambiance
 data:
   nom: Soirée canapé
+```
+
+## 🎨 Carte prête à l'emploi
+
+Colle [`examples/carte-dashboard.yaml`](examples/carte-dashboard.yaml) dans une carte manuelle :
+synchro, lumière selon l'heure, ambiance, luminosité et trois raccourcis.
+
+## 🚨 Blueprint : alerte lumineuse sur détection
+
+[![Importer le blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FDujonkev%2Flight-sync-plus%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flight_sync_plus%2Falerte_detection.yaml)
+
+```yaml
+action: light_sync_plus.reveil
+data:
+  lumieres: [light.chambre_plafond_chambre]
+  duree: 20
+  luminosite: 80
 ```
 
 ## Exemple d'automatisation
