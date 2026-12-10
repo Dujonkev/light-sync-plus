@@ -17,6 +17,8 @@ from homeassistant.core import callback
 from homeassistant.helpers import selector
 
 from .const import (
+    CONF_AUTO_SYNC,
+    DEFAULT_AUTO_SYNC,
     CONF_BRIGHTNESS,
     CONF_INTERVAL,
     CONF_LIGHTS,
@@ -64,6 +66,9 @@ def _options_schema(values: dict[str, Any]) -> vol.Schema:
         {
             vol.Required(CONF_LIGHTS, default=values.get(CONF_LIGHTS, [])): LIGHTS_SELECTOR,
             vol.Optional(CONF_SOURCE, description={"suggested_value": source}): SOURCE_SELECTOR,
+            vol.Required(
+                CONF_AUTO_SYNC, default=values.get(CONF_AUTO_SYNC, DEFAULT_AUTO_SYNC)
+            ): selector.BooleanSelector(),
             vol.Required(
                 CONF_NATIVE_SYNC, default=values.get(CONF_NATIVE_SYNC, DEFAULT_NATIVE_SYNC)
             ): selector.BooleanSelector(),

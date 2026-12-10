@@ -54,6 +54,12 @@ AMBIANCES: dict[str, Ambiance] = {
         brightness=85,
         effects=["Scene: Party-A", "Rainbow", "Fireworks"],
     ),
+    "musique": Ambiance(
+        name="Musique",
+        palette=[(255, 0, 120), (0, 160, 255), (255, 200, 0), (120, 0, 255)],
+        brightness=80,
+        effects=["Audio Spectrum", "Scene: Dance Party-A", "Colorloop"],
+    ),
     "detente": Ambiance(
         name="Détente",
         palette=[(255, 170, 90)],

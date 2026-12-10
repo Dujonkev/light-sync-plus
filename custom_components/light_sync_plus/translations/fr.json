@@ -14,7 +14,8 @@
           "interval": "Intervalle de lecture de la source",
           "slow_interval": "Intervalle minimum pour les lumières cloud",
           "transition": "Transition",
-          "threshold": "Seuil de changement de couleur"
+          "threshold": "Seuil de changement de couleur",
+          "auto_sync": "Synchro automatique"
         },
         "data_description": {
           "lights": "Une seule entité par lampe physique (évite les doublons Matter/HomeKit, Tuya cloud/local…).",
@@ -22,7 +23,8 @@
           "native_sync": "Les lumières qui ont « Video: Movie » ou « Screen Ambience » suivent l'écran elles-mêmes, en temps réel.",
           "only_on": "Si désactivé, la synchro allume aussi les lumières éteintes.",
           "slow_interval": "Tuya et Govee cloud limitent le nombre de requêtes : ces lumières sont mises à jour moins souvent.",
-          "threshold": "Écart RVB minimal avant de renvoyer une nouvelle couleur (évite le clignotement)."
+          "threshold": "Écart RVB minimal avant de renvoyer une nouvelle couleur (évite le clignotement).",
+          "auto_sync": "Démarre la synchro quand le lecteur source joue et l'arrête quand il est éteint ou inactif (source « lecteur média » uniquement)."
         }
       }
     }
@@ -40,7 +42,8 @@
           "interval": "Intervalle de lecture de la source",
           "slow_interval": "Intervalle minimum pour les lumières cloud",
           "transition": "Transition",
-          "threshold": "Seuil de changement de couleur"
+          "threshold": "Seuil de changement de couleur",
+          "auto_sync": "Synchro automatique"
         },
         "data_description": {
           "lights": "Une seule entité par lampe physique (évite les doublons Matter/HomeKit, Tuya cloud/local…).",
@@ -48,7 +51,8 @@
           "native_sync": "Les lumières qui ont « Video: Movie » ou « Screen Ambience » suivent l'écran elles-mêmes, en temps réel.",
           "only_on": "Si désactivé, la synchro allume aussi les lumières éteintes.",
           "slow_interval": "Tuya et Govee cloud limitent le nombre de requêtes : ces lumières sont mises à jour moins souvent.",
-          "threshold": "Écart RVB minimal avant de renvoyer une nouvelle couleur (évite le clignotement)."
+          "threshold": "Écart RVB minimal avant de renvoyer une nouvelle couleur (évite le clignotement).",
+          "auto_sync": "Démarre la synchro quand le lecteur source joue et l'arrête quand il est éteint ou inactif (source « lecteur média » uniquement)."
         }
       }
     }
@@ -72,7 +76,8 @@
           "detente": "Détente",
           "lecture": "Lecture",
           "nuit": "Nuit",
-          "eteint": "Tout éteindre"
+          "eteint": "Tout éteindre",
+          "musique": "Musique"
         }
       }
     },
@@ -94,7 +99,7 @@
       "fields": {
         "ambiance": {
           "name": "Ambiance",
-          "description": "cinema, gaming, neon, aurore, fete, detente, lecture, nuit ou eteint."
+          "description": "cinema, gaming, neon, aurore, musique, fete, detente, lecture, nuit, eteint, ou le nom d'une ambiance enregistrée."
         }
       }
     },
@@ -109,6 +114,26 @@
         "brightness_pct": {
           "name": "Luminosité",
           "description": "Luminosité en %."
+        }
+      }
+    },
+    "enregistrer_ambiance": {
+      "name": "Enregistrer l'ambiance actuelle",
+      "description": "Mémorise l'état de toutes les lumières (allumée, couleur, luminosité, effet) sous un nom ; elle apparaît ensuite dans la liste « Ambiance ».",
+      "fields": {
+        "nom": {
+          "name": "Nom",
+          "description": "Nom de l'ambiance."
+        }
+      }
+    },
+    "supprimer_ambiance": {
+      "name": "Supprimer une ambiance enregistrée",
+      "description": "Supprime une ambiance que tu as enregistrée.",
+      "fields": {
+        "nom": {
+          "name": "Nom",
+          "description": "Nom de l'ambiance."
         }
       }
     }

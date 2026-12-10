@@ -14,7 +14,8 @@
           "interval": "Source read interval",
           "slow_interval": "Minimum interval for cloud lights",
           "transition": "Transition",
-          "threshold": "Color change threshold"
+          "threshold": "Color change threshold",
+          "auto_sync": "Automatic sync"
         },
         "data_description": {
           "lights": "One entity per physical lamp (avoid Matter/HomeKit, Tuya cloud/local duplicates).",
@@ -22,7 +23,8 @@
           "native_sync": "Lights offering 'Video: Movie' or 'Screen Ambience' follow the screen themselves, in real time.",
           "only_on": "If disabled, screen sync also turns on lights that are off.",
           "slow_interval": "Tuya and Govee cloud rate-limit requests: these lights are updated less often.",
-          "threshold": "Minimum RGB difference before sending a new color (avoids flicker)."
+          "threshold": "Minimum RGB difference before sending a new color (avoids flicker).",
+          "auto_sync": "Starts sync when the source player plays and stops it when it's off or idle (media player source only)."
         }
       }
     }
@@ -40,7 +42,8 @@
           "interval": "Source read interval",
           "slow_interval": "Minimum interval for cloud lights",
           "transition": "Transition",
-          "threshold": "Color change threshold"
+          "threshold": "Color change threshold",
+          "auto_sync": "Automatic sync"
         },
         "data_description": {
           "lights": "One entity per physical lamp (avoid Matter/HomeKit, Tuya cloud/local duplicates).",
@@ -48,7 +51,8 @@
           "native_sync": "Lights offering 'Video: Movie' or 'Screen Ambience' follow the screen themselves, in real time.",
           "only_on": "If disabled, screen sync also turns on lights that are off.",
           "slow_interval": "Tuya and Govee cloud rate-limit requests: these lights are updated less often.",
-          "threshold": "Minimum RGB difference before sending a new color (avoids flicker)."
+          "threshold": "Minimum RGB difference before sending a new color (avoids flicker).",
+          "auto_sync": "Starts sync when the source player plays and stops it when it's off or idle (media player source only)."
         }
       }
     }
@@ -72,7 +76,8 @@
           "detente": "Relax",
           "lecture": "Reading",
           "nuit": "Night",
-          "eteint": "All off"
+          "eteint": "All off",
+          "musique": "Music"
         }
       }
     },
@@ -94,7 +99,7 @@
       "fields": {
         "ambiance": {
           "name": "Ambiance",
-          "description": "cinema, gaming, neon, aurore, fete, detente, lecture, nuit or eteint."
+          "description": "cinema, gaming, neon, aurore, musique, fete, detente, lecture, nuit, eteint, or a saved ambiance name."
         }
       }
     },
@@ -109,6 +114,26 @@
         "brightness_pct": {
           "name": "Brightness",
           "description": "Brightness in %."
+        }
+      }
+    },
+    "enregistrer_ambiance": {
+      "name": "Save current ambiance",
+      "description": "Stores the state of every light (on, color, brightness, effect) under a name; it then shows up in the Ambiance list.",
+      "fields": {
+        "nom": {
+          "name": "Name",
+          "description": "Ambiance name."
+        }
+      }
+    },
+    "supprimer_ambiance": {
+      "name": "Delete a saved ambiance",
+      "description": "Deletes an ambiance you saved.",
+      "fields": {
+        "nom": {
+          "name": "Name",
+          "description": "Ambiance name."
         }
       }
     }

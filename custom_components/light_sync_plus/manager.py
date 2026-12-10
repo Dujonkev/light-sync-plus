@@ -16,6 +16,8 @@ from homeassistant.components.light import (
     ATTR_RGB_COLOR,
     ATTR_SUPPORTED_COLOR_MODES,
     ATTR_TRANSITION,
+    ATTR_COLOR_MODE,
+    ATTR_BRIGHTNESS,
     ColorMode,
 )
 from homeassistant.config_entries import ConfigEntry
@@ -29,12 +31,19 @@ from homeassistant.helpers.event import (
     async_track_time_interval,
 )
 from homeassistant.helpers.network import NoURLAvailableError, get_url
+from homeassistant.helpers.storage import Store
 from homeassistant.util import color as color_util
 import homeassistant.util.dt as dt_util
 
 from .ambiances import AMBIANCES, NO_AMBIANCE, Ambiance
 from .color import color_distance, dominant_color, rgb_to_kelvin
 from .const import (
+    AUTO_START_STATES,
+    AUTO_STOP_STATES,
+    CONF_AUTO_SYNC,
+    DEFAULT_AUTO_SYNC,
+    DOMAIN,
+    STORAGE_VERSION,
     CONF_BRIGHTNESS,
     CONF_INTERVAL,
     CONF_LIGHTS,
@@ -83,6 +92,96 @@ class LightSyncManager:
         self._last_picture: str | None = None
         self._unsubs: list[CALLBACK_TYPE] = []
         self._lock = asyncio.Lock()
+        self._auto_unsub: CALLBACK_TYPE | None = None
+        self.custom: dict[str, dict[str, dict[str, Any]]] = {}
+        self._store: Store[dict[str, Any]] = Store(
+            hass, STORAGE_VERSION, f"{DOMAIN}.{entry.entry_id}"
+        )
+
+    async def async_setup(self) -> None:
+        """Charge les ambiances perso et active la synchro automatique."""
+        data = await self._store.async_load() or {}
+        self.custom = data.get("ambiances", {})
+        if (
+            self._opt(CONF_AUTO_SYNC, DEFAULT_AUTO_SYNC)
+            and self.source
+            and self.source.startswith("media_player.")
+        ):
+            self._auto_unsub = async_track_state_change_event(
+                self.hass, [self.source], self._async_auto_sync
+            )
+
+    @callback
+    def _async_auto_sync(self, event: Event) -> None:
+        new = event.data.get("new_state")
+        if new is None:
+            return
+        if new.state in AUTO_START_STATES and not self.sync_enabled:
+            self.hass.async_create_task(self.async_start_sync())
+        elif new.state in AUTO_STOP_STATES and self.sync_enabled:
+            self.hass.async_create_task(self.async_stop_sync())
+
+    @property
+    def ambiance_options(self) -> list[str]:
+        """Ambiances intégrées puis ambiances enregistrées."""
+        return [NO_AMBIANCE, *AMBIANCES, *sorted(self.custom)]
+
+    async def async_save_custom(self, name: str) -> None:
+        """Enregistre l'état actuel de toutes les lumières sous un nom."""
+        name = name.strip()
+        if not name or name in AMBIANCES or name == NO_AMBIANCE:
+            raise ValueError("Nom d'ambiance invalide ou déjà utilisé par une ambiance intégrée")
+        snapshot: dict[str, dict[str, Any]] = {}
+        for entity_id in self.lights:
+            state = self.hass.states.get(entity_id)
+            if state is None or state.state == STATE_UNAVAILABLE:
+                continue
+            if state.state != STATE_ON:
+                snapshot[entity_id] = {"on": False}
+                continue
+            attrs = state.attributes
+            item: dict[str, Any] = {"on": True}
+            if attrs.get(ATTR_BRIGHTNESS) is not None:
+                item[ATTR_BRIGHTNESS] = attrs[ATTR_BRIGHTNESS]
+            if attrs.get(ATTR_EFFECT) and attrs.get(ATTR_EFFECT) not in ("none", "None"):
+                item[ATTR_EFFECT] = attrs[ATTR_EFFECT]
+            elif attrs.get(ATTR_COLOR_MODE) == ColorMode.COLOR_TEMP and attrs.get(
+                ATTR_COLOR_TEMP_KELVIN
+            ):
+                item[ATTR_COLOR_TEMP_KELVIN] = attrs[ATTR_COLOR_TEMP_KELVIN]
+            elif attrs.get(ATTR_RGB_COLOR):
+                item[ATTR_RGB_COLOR] = list(attrs[ATTR_RGB_COLOR])
+            snapshot[entity_id] = item
+        self.custom[name] = snapshot
+        await self._store.async_save({"ambiances": self.custom})
+        self._notify()
+
+    async def async_delete_custom(self, name: str) -> bool:
+        """Supprime une ambiance enregistrée."""
+        if self.custom.pop(name, None) is None:
+            return False
+        if self.ambiance == name:
+            self.ambiance = NO_AMBIANCE
+        await self._store.async_save({"ambiances": self.custom})
+        self._notify()
+        return True
+
+    async def _async_apply_custom(self, name: str) -> None:
+        calls = []
+        for entity_id, item in self.custom[name].items():
+            if entity_id not in self.lights:
+                continue
+            if not item.get("on"):
+                calls.append(self._turn_off(entity_id))
+                continue
+            data = {ATTR_ENTITY_ID: entity_id}
+            data.update({k: v for k, v in item.items() if k != "on"})
+            calls.append(self._turn_on(data))
+        await asyncio.gather(*calls, return_exceptions=True)
+        self.ambiance = name
+        self.current_rgb = None
+        self.last_update = dt_util.utcnow()
+        self._notify()
 
     # ------------------------------------------------------------------ options
     def _opt(self, key: str, default: Any) -> Any:
@@ -303,9 +402,12 @@ class LightSyncManager:
             self.ambiance = NO_AMBIANCE
             self._notify()
             return
-        ambiance: Ambiance = AMBIANCES[key]
         if self.sync_enabled:
             await self.async_stop_sync()
+        if key in self.custom:
+            await self._async_apply_custom(key)
+            return
+        ambiance: Ambiance = AMBIANCES[key]
 
         calls = []
         palette_index = 0
@@ -348,4 +450,7 @@ class LightSyncManager:
         self._notify()
 
     async def async_shutdown(self) -> None:
+        if self._auto_unsub:
+            self._auto_unsub()
+            self._auto_unsub = None
         await self.async_stop_sync()

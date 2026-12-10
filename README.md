@@ -9,9 +9,14 @@ Intégration Home Assistant pour **synchroniser toutes les lumières de la maiso
     de la source : pochette/vignette d'un lecteur média, image d'une caméra qui filme la TV,
     ou couleur d'une autre lumière.
   - Les lumières cloud (Tuya, Govee cloud) sont mises à jour moins souvent pour éviter les limites de requêtes.
-- **Ambiances pour toute la maison** : Cinéma, Gaming néon, Néon, Aurore boréale, Soirée, Détente,
+- **Ambiances pour toute la maison** : Cinéma, Gaming néon, Néon, Aurore boréale, Musique, Soirée, Détente,
   Lecture, Nuit, Tout éteindre. Chaque lumière utilise son propre effet si elle en a un
   (Govee, SignalRGB, WLED), sinon une couleur de la palette.
+
+- **Synchro automatique** (option) : la synchro démarre quand le lecteur source joue et s'arrête
+  quand il s'éteint ou devient inactif.
+- **Tes propres ambiances** : règle tes lumières comme tu veux, puis
+  `light_sync_plus.enregistrer_ambiance` avec un nom ; l'ambiance apparaît dans la liste « Ambiance ».
 
 ## Installation (HACS)
 
@@ -54,6 +59,12 @@ action: light_sync_plus.synchroniser_couleur
 data:
   rgb_color: [255, 0, 200]
   brightness_pct: 70
+```
+
+```yaml
+action: light_sync_plus.enregistrer_ambiance
+data:
+  nom: Soirée canapé
 ```
 
 ## Exemple d'automatisation

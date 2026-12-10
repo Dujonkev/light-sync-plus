@@ -121,3 +121,60 @@ async def test_sync_color_service(hass):
 async def test_unload(hass):
     entry, _, _ = await _setup(hass)
     assert await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_custom_ambiance_saved_and_applied(hass):
+    _, on, off = await _setup(hass)
+    hass.states.async_set(
+        "light.hue",
+        "on",
+        {
+            "supported_color_modes": ["color_temp", "xy"],
+            "color_mode": "color_temp",
+            "color_temp_kelvin": 2700,
+            "brightness": 120,
+        },
+    )
+    hass.states.async_set("light.white", "off", {"supported_color_modes": ["color_temp"]})
+    await hass.services.async_call(DOMAIN, "enregistrer_ambiance", {"nom": "Canapé"}, blocking=True)
+    select = hass.states.async_all("select")[0].entity_id
+    await hass.async_block_till_done()
+    assert "Canapé" in hass.states.get(select).attributes["options"]
+
+    on.clear()
+    off.clear()
+    await hass.services.async_call(
+        "select", "select_option", {"entity_id": select, "option": "Canapé"}, blocking=True
+    )
+    by = {c.data["entity_id"]: c.data for c in on}
+    assert by["light.hue"]["color_temp_kelvin"] == 2700
+    assert by["light.hue"]["brightness"] == 120
+    assert any(c.data["entity_id"] == "light.white" for c in off)
+    assert hass.states.get(select).state == "Canapé"
+
+    await hass.services.async_call(DOMAIN, "supprimer_ambiance", {"nom": "Canapé"}, blocking=True)
+    await hass.async_block_till_done()
+    assert "Canapé" not in hass.states.get(select).attributes["options"]
+
+
+async def test_auto_sync_follows_player(hass):
+    hass.states.async_set("media_player.tv", "idle", {})
+    hass.states.async_set("light.hue", "on", {"supported_color_modes": ["xy"]})
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        title="Synchro",
+        data={"lights": ["light.hue"], "source": "media_player.tv", "auto_sync": True},
+    )
+    entry.add_to_hass(hass)
+    async_mock_service(hass, "light", "turn_on")
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    switch = hass.states.async_all("switch")[0].entity_id
+    assert hass.states.get(switch).state == "off"
+    hass.states.async_set("media_player.tv", "playing", {})
+    await hass.async_block_till_done()
+    assert hass.states.get(switch).state == "on"
+    hass.states.async_set("media_player.tv", "off", {})
+    await hass.async_block_till_done()
+    assert hass.states.get(switch).state == "off"
+    assert await hass.config_entries.async_unload(entry.entry_id)

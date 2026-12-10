@@ -21,7 +21,8 @@
           "detente": "mdi:candle",
           "lecture": "mdi:book-open-variant",
           "nuit": "mdi:weather-night",
-          "eteint": "mdi:lightbulb-off"
+          "eteint": "mdi:lightbulb-off",
+          "musique": "mdi:music"
         }
       }
     },
@@ -42,6 +43,12 @@
     },
     "synchroniser_couleur": {
       "service": "mdi:format-color-fill"
+    },
+    "enregistrer_ambiance": {
+      "service": "mdi:content-save"
+    },
+    "supprimer_ambiance": {
+      "service": "mdi:delete"
     }
   }
 }

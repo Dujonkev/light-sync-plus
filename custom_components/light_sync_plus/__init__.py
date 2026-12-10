@@ -17,6 +17,9 @@ from .const import (
     PLATFORMS,
     SERVICE_APPLY_AMBIANCE,
     SERVICE_SYNC_COLOR,
+    SERVICE_SAVE_AMBIANCE,
+    SERVICE_DELETE_AMBIANCE,
+    ATTR_NAME,
 )
 from .manager import LightSyncManager
 
@@ -50,7 +53,14 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
     """Enregistre les services."""
 
     async def apply_ambiance(call: ServiceCall) -> None:
-        found = ambiance_by_name(call.data[ATTR_AMBIANCE])
+        name = call.data[ATTR_AMBIANCE]
+        managers = _managers(hass)
+        if any(name in m.custom for m in managers):
+            for manager in managers:
+                if name in manager.custom:
+                    await manager.async_apply_ambiance(name)
+            return
+        found = ambiance_by_name(name)
         if found is None:
             raise ServiceValidationError(f"Ambiance inconnue. Choix : {', '.join(AMBIANCES)}")
         for manager in _managers(hass):
@@ -66,6 +76,30 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
                 turn_on_off_lights=True,
             )
 
+    async def save_ambiance(call: ServiceCall) -> None:
+        for manager in _managers(hass):
+            try:
+                await manager.async_save_custom(call.data[ATTR_NAME])
+            except ValueError as err:
+                raise ServiceValidationError(str(err)) from err
+
+    async def delete_ambiance(call: ServiceCall) -> None:
+        results = [await m.async_delete_custom(call.data[ATTR_NAME]) for m in _managers(hass)]
+        if not any(results):
+            raise ServiceValidationError(f"Ambiance « {call.data[ATTR_NAME]} » introuvable")
+
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_SAVE_AMBIANCE,
+        save_ambiance,
+        schema=vol.Schema({vol.Required(ATTR_NAME): cv.string}),
+    )
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_DELETE_AMBIANCE,
+        delete_ambiance,
+        schema=vol.Schema({vol.Required(ATTR_NAME): cv.string}),
+    )
     hass.services.async_register(
         DOMAIN, SERVICE_APPLY_AMBIANCE, apply_ambiance, schema=SCHEMA_AMBIANCE
     )
@@ -76,6 +110,7 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
 async def async_setup_entry(hass: HomeAssistant, entry: LightSyncConfigEntry) -> bool:
     """Crée le gestionnaire et les entités."""
     entry.runtime_data = LightSyncManager(hass, entry)
+    await entry.runtime_data.async_setup()
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     entry.async_on_unload(entry.add_update_listener(_async_reload))
     return True
