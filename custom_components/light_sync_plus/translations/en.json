@@ -61,7 +61,19 @@
     },
     "select": {
       "ambiance": {
-        "name": "Ambiance"
+        "name": "Ambiance",
+        "state": {
+          "aucune": "None",
+          "cinema": "Cinema",
+          "gaming": "Neon gaming",
+          "neon": "Neon",
+          "aurore": "Northern lights",
+          "fete": "Party",
+          "detente": "Relax",
+          "lecture": "Reading",
+          "nuit": "Night",
+          "eteint": "All off"
+        }
       }
     },
     "number": {

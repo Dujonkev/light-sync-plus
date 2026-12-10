@@ -77,7 +77,7 @@ AMBIANCES: dict[str, Ambiance] = {
     "eteint": Ambiance(name="Tout éteindre", all_off=True),
 }
 
-NO_AMBIANCE = "Aucune"
+NO_AMBIANCE = "aucune"
 
 
 def ambiance_by_name(name: str) -> tuple[str, Ambiance] | None:

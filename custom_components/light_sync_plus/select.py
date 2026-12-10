@@ -19,12 +19,11 @@ async def async_setup_entry(
 class AmbianceSelect(LightSyncEntity, SelectEntity):
     """Applique une ambiance à toute la maison."""
 
-    _attr_options = [NO_AMBIANCE, *(a.name for a in AMBIANCES.values())]
+    _attr_options = [NO_AMBIANCE, *AMBIANCES]
 
     @property
     def current_option(self) -> str:
-        key = self.manager.ambiance
-        return AMBIANCES[key].name if key in AMBIANCES else NO_AMBIANCE
+        return self.manager.ambiance
 
     async def async_select_option(self, option: str) -> None:
         found = ambiance_by_name(option)

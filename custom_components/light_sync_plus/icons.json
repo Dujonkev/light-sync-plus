@@ -3,31 +3,45 @@
     "switch": {
       "synchro_ecran": {
         "default": "mdi:television-ambient-light",
-        "state": { "off": "mdi:television-off" }
+        "state": {
+          "off": "mdi:television-off"
+        }
       }
     },
     "select": {
       "ambiance": {
         "default": "mdi:palette",
         "state": {
-          "Aucune": "mdi:palette-outline",
-          "Cinéma": "mdi:movie-open",
-          "Gaming néon": "mdi:gamepad-variant",
-          "Néon": "mdi:led-strip-variant",
-          "Aurore boréale": "mdi:aurora",
-          "Soirée": "mdi:party-popper",
-          "Détente": "mdi:candle",
-          "Lecture": "mdi:book-open-variant",
-          "Nuit": "mdi:weather-night",
-          "Tout éteindre": "mdi:lightbulb-off"
+          "aucune": "mdi:palette-outline",
+          "cinema": "mdi:movie-open",
+          "gaming": "mdi:gamepad-variant",
+          "neon": "mdi:led-strip-variant",
+          "aurore": "mdi:aurora",
+          "fete": "mdi:party-popper",
+          "detente": "mdi:candle",
+          "lecture": "mdi:book-open-variant",
+          "nuit": "mdi:weather-night",
+          "eteint": "mdi:lightbulb-off"
         }
       }
     },
-    "number": { "luminosite_synchro": { "default": "mdi:brightness-6" } },
-    "sensor": { "couleur_actuelle": { "default": "mdi:eyedropper-variant" } }
+    "number": {
+      "luminosite_synchro": {
+        "default": "mdi:brightness-6"
+      }
+    },
+    "sensor": {
+      "couleur_actuelle": {
+        "default": "mdi:eyedropper-variant"
+      }
+    }
   },
   "services": {
-    "appliquer_ambiance": { "service": "mdi:palette" },
-    "synchroniser_couleur": { "service": "mdi:format-color-fill" }
+    "appliquer_ambiance": {
+      "service": "mdi:palette"
+    },
+    "synchroniser_couleur": {
+      "service": "mdi:format-color-fill"
+    }
   }
 }

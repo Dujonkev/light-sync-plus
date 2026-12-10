@@ -85,14 +85,14 @@ async def test_ambiance(hass):
     _, on, off = await _setup(hass)
     select = hass.states.async_all("select")[0].entity_id
     await hass.services.async_call(
-        "select", "select_option", {"entity_id": select, "option": "Soirée"}, blocking=True
+        "select", "select_option", {"entity_id": select, "option": "fete"}, blocking=True
     )
     await hass.async_block_till_done()
     by = {c.data["entity_id"]: c.data for c in on}
     assert by["light.govee"]["effect"] == "Scene: Party-A"
     assert "rgb_color" in by["light.hue"]
     assert by["light.off"]["brightness_pct"] == 85  # les ambiances allument tout
-    assert hass.states.get(select).state == "Soirée"
+    assert hass.states.get(select).state == "fete"
 
     on.clear()
     await hass.services.async_call(
@@ -102,7 +102,7 @@ async def test_ambiance(hass):
     assert any(c.data["entity_id"] == "light.plafond" for c in off)  # plafond éteint
     by = {c.data["entity_id"]: c.data for c in on}
     assert by["light.govee"]["effect"] == "Video: Movie"
-    assert hass.states.get(select).state == "Cinéma"
+    assert hass.states.get(select).state == "cinema"
 
 
 async def test_sync_color_service(hass):
