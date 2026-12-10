@@ -1,3 +1,5 @@
+<p align="center"><img src="custom_components/light_sync_plus/brand/logo@2x.png" alt="Light Sync Plus" width="420"></p>
+
 # Light Sync Plus
 
 Intégration Home Assistant pour **synchroniser toutes les lumières de la maison** :
