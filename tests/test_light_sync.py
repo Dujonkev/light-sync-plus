@@ -254,7 +254,7 @@ async def test_wake_up(hass):
 
 async def test_image_fetch_redacts_url_and_keeps_tls_verification(hass, caplog):
     from logging import DEBUG
-    from unittest.mock import MagicMock, patch
+    from unittest.mock import AsyncMock, MagicMock, patch
 
     await _setup(hass)
     manager = hass.config_entries.async_entries(DOMAIN)[0].runtime_data
@@ -263,14 +263,8 @@ async def test_image_fetch_redacts_url_and_keeps_tls_verification(hass, caplog):
     class Response:
         status = 403
 
-        async def __aenter__(self):
-            return self
-
-        async def __aexit__(self, *_args):
-            return False
-
     session = MagicMock()
-    session.get.return_value = Response()
+    session.get = AsyncMock(return_value=Response())
     with patch(
         "custom_components.light_sync_plus.manager.async_get_clientsession",
         return_value=session,
