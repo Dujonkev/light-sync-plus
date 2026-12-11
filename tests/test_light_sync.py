@@ -250,3 +250,32 @@ async def test_wake_up(hass):
     levels = [c.data["brightness_pct"] for c in on if c.data["entity_id"] == "light.white"]
     assert levels == sorted(levels)
     assert levels[-1] == 60
+
+
+async def test_image_fetch_redacts_url_and_keeps_tls_verification(hass, caplog):
+    from logging import DEBUG
+    from unittest.mock import AsyncMock, MagicMock, patch
+
+    await _setup(hass)
+    manager = hass.config_entries.async_entries(DOMAIN)[0].runtime_data
+    picture = "https://example.test/cover.jpg?token=private-value"
+
+    class Response:
+        status = 403
+
+    session = MagicMock()
+    session.get = AsyncMock(return_value=Response())
+    with patch(
+        "custom_components.light_sync_plus.manager.async_get_clientsession",
+        return_value=session,
+    ) as get_session:
+        with caplog.at_level(DEBUG, logger="custom_components.light_sync_plus.manager"):
+            assert await manager._async_fetch(picture) is None
+            session.get.side_effect = RuntimeError(picture)
+            assert await manager._async_fetch(picture) is None
+
+    get_session.assert_called_with(hass)
+    assert session.get.call_count == 2
+    assert "Image source HTTP 403" in caplog.text
+    assert "RuntimeError" in caplog.text
+    assert "private-value" not in caplog.text
