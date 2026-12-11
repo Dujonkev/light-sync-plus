@@ -327,16 +327,16 @@ class LightSyncManager:
             url = f"{base}{picture}"
         else:
             url = picture
-        session = async_get_clientsession(self.hass, verify_ssl=False)
+        session = async_get_clientsession(self.hass)
         try:
             async with asyncio.timeout(8):
                 resp = await session.get(url)
                 if resp.status != 200:
-                    _LOGGER.debug("Image source HTTP %s : %s", resp.status, url)
+                    _LOGGER.debug("Image source HTTP %s", resp.status)
                     return None
                 return await resp.read()
         except Exception as err:  # réseau, délai, réponse invalide
-            _LOGGER.debug("Impossible de lire l'image source : %s", err)
+            _LOGGER.debug("Impossible de lire l'image source (%s)", type(err).__name__)
             return None
 
     # ---------------------------------------------------------- envoi couleurs
