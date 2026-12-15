@@ -1,7 +1,8 @@
 # Journal des versions
 
-## Non publié
+## 1.2.1
 
+- **Diagnostics téléchargeables** (Paramètres → Appareils et services → Light Sync Plus → ⋮ → Télécharger les diagnostics) ; l'adresse de l'image source n'y figure jamais.
 - **Sécurité** : la vérification du certificat HTTPS est de nouveau active lors de la
   lecture de l'image source, et l'adresse de l'image (qui contient un jeton d'accès)
   n'apparaît plus dans les journaux.
