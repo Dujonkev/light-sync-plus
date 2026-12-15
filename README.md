@@ -17,6 +17,9 @@
 
 Govee, Hue, WLED, SignalRGB, Zigbee2MQTT, Tuya, Twinkly… Light Sync Plus pilote toutes vos lumières ensemble, depuis une seule intégration, en utilisant le meilleur de chacune : son mode écran natif ou ses effets quand elle en a, sinon une couleur.
 
+
+<p align="center"><img src="docs/apercu.png" alt="Aperçu" width="900"></p>
+
 ## Sommaire
 
 - [Démarrage rapide](#-démarrage-rapide)
