@@ -29,10 +29,10 @@ Govee, Hue, WLED, SignalRGB, Zigbee2MQTT, Tuya, Twinkly… Light Sync Plus pilot
 - [Synchro écran](#-synchro-écran)
 - [Ambiances](#-ambiances)
 - [Entités](#-entités)
-- [Actions](#-actions)
+- [Actions](#️-actions)
 - [Carte et blueprint](#-carte-et-blueprint)
 - [Exemples d'automatisations](#-exemples-dautomatisations)
-- [Limites et dépannage](#-limites-et-dépannage)
+- [Limites et dépannage](#️-limites-et-dépannage)
 
 ## 🚀 Démarrage rapide
 
