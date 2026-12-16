@@ -1,0 +1,85 @@
+blueprint:
+  name: Light Sync Plus – Ambiance à heure fixe
+  description: >-
+    Applique une ambiance à une heure donnée ou au coucher du soleil (Nuit à
+    23 h, Détente le soir…), les jours choisis, seulement si quelqu'un est à la
+    maison si tu le souhaites.
+  domain: automation
+  author: Dujonkev
+  source_url: https://github.com/Dujonkev/light-sync-plus/blob/main/blueprints/automation/light_sync_plus/ambiance_horaire.yaml
+  homeassistant:
+    min_version: 2024.12.0
+  input:
+    ambiance:
+      name: Ambiance
+      description: "cinema, gaming, neon, aurore, musique, fete, detente, lecture, nuit, eteint, ou le nom d'une ambiance enregistrée"
+      default: nuit
+      selector:
+        text: {}
+    use_sunset:
+      name: Au coucher du soleil (au lieu de l'heure ci-dessous)
+      default: false
+      selector:
+        boolean: {}
+    at_time:
+      name: Heure
+      default: "23:00:00"
+      selector:
+        time: {}
+    weekdays:
+      name: Jours
+      default: [mon, tue, wed, thu, fri, sat, sun]
+      selector:
+        select:
+          multiple: true
+          mode: list
+          options:
+            - label: Lundi
+              value: mon
+            - label: Mardi
+              value: tue
+            - label: Mercredi
+              value: wed
+            - label: Jeudi
+              value: thu
+            - label: Vendredi
+              value: fri
+            - label: Samedi
+              value: sat
+            - label: Dimanche
+              value: sun
+    person:
+      name: Seulement si quelqu'un est à la maison (facultatif)
+      default: []
+      selector:
+        entity:
+          multiple: true
+          filter:
+            - domain: person
+
+variables:
+  use_sunset: !input use_sunset
+  person: !input person
+
+triggers:
+  - trigger: time
+    at: !input at_time
+    id: time
+  - trigger: sun
+    event: sunset
+    id: sunset
+
+conditions:
+  - condition: template
+    value_template: "{{ (trigger.id == 'sunset') == use_sunset }}"
+  - condition: time
+    weekday: !input weekdays
+  - condition: template
+    value_template: "{{ person | length == 0 or person | select('is_state', 'home') | list | length > 0 }}"
+
+actions:
+  - action: light_sync_plus.appliquer_ambiance
+    data:
+      ambiance: !input ambiance
+
+mode: single

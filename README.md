@@ -30,7 +30,7 @@ Govee, Hue, WLED, SignalRGB, Zigbee2MQTT, Tuya, Twinkly… Light Sync Plus pilot
 - [Ambiances](#-ambiances)
 - [Entités](#-entités)
 - [Actions](#️-actions)
-- [Carte et blueprint](#-carte-et-blueprint)
+- [Carte et blueprints](#-carte-et-blueprints)
 - [Exemples d'automatisations](#-exemples-dautomatisations)
 - [Limites et dépannage](#️-limites-et-dépannage)
 
@@ -158,13 +158,18 @@ data:
   luminosite: 80
 ```
 
-## 🃏 Carte et blueprint
+## 🃏 Carte et blueprints
 
 **Carte prête à l'emploi** (cartes natives uniquement) : collez [`examples/carte-dashboard.yaml`](examples/carte-dashboard.yaml) dans une carte **Manuel**. Elle regroupe la synchro, la lumière selon l'heure, l'ambiance, la luminosité et trois raccourcis.
 
-**Blueprint « Alerte lumineuse sur détection »** : fait clignoter les lumières quand un capteur se déclenche (personne détectée par Frigate, sonnette, porte…), avec la couleur, le nombre de clignotements, les lumières concernées et un délai minimum entre deux alertes.
+| Blueprint | Rôle | Importer |
+| --- | --- | --- |
+| 🚨 **Alerte lumineuse sur détection** | Les lumières clignotent quand un capteur se déclenche (Frigate, sonnette, porte…), avec couleur, nombre de clignotements, lumières et délai entre deux alertes | [![Importer](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FDujonkev%2Flight-sync-plus%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flight_sync_plus%2Falerte_detection.yaml) |
+| 📺 **Synchro écran quand la TV joue** | Synchro lancée quand la TV joue, arrêtée après une pause; facultatif : seulement la nuit tombée, seulement si quelqu'un est là | [![Importer](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FDujonkev%2Flight-sync-plus%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flight_sync_plus%2Fsynchro_tv.yaml) |
+| ⏰ **Réveil lumineux** | Montée progressive de la lumière à l'heure et les jours choisis, seulement si tu es à la maison | [![Importer](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FDujonkev%2Flight-sync-plus%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flight_sync_plus%2Freveil.yaml) |
+| 🌙 **Ambiance à heure fixe** | Applique une ambiance (Nuit, Détente…) à une heure donnée ou au coucher du soleil | [![Importer](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FDujonkev%2Flight-sync-plus%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flight_sync_plus%2Fambiance_horaire.yaml) |
 
-[![Importer le blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FDujonkev%2Flight-sync-plus%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flight_sync_plus%2Falerte_detection.yaml)
+Après l'import : **Paramètres → Automatisations et scènes → Blueprints**, puis créez l'automatisation.
 
 ## 🤖 Exemples d'automatisations
 

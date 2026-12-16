@@ -1,0 +1,84 @@
+blueprint:
+  name: Light Sync Plus – Synchro écran quand la TV joue
+  description: >-
+    Lance la synchro écran quand la TV (ou le PC) se met à jouer, et l'arrête
+    quand elle est en pause ou éteinte depuis un moment. Conditions facultatives :
+    seulement la nuit tombée et seulement si quelqu'un est à la maison.
+  domain: automation
+  author: Dujonkev
+  source_url: https://github.com/Dujonkev/light-sync-plus/blob/main/blueprints/automation/light_sync_plus/synchro_tv.yaml
+  homeassistant:
+    min_version: 2024.12.0
+  input:
+    player:
+      name: Lecteur multimédia
+      selector:
+        entity:
+          filter:
+            - domain: media_player
+    sync_switch:
+      name: Interrupteur « Synchro écran »
+      selector:
+        entity:
+          filter:
+            - integration: light_sync_plus
+              domain: switch
+    stop_after:
+      name: Arrêter après une pause de
+      default:
+        minutes: 2
+      selector:
+        duration: {}
+    only_after_sunset:
+      name: Seulement après le coucher du soleil
+      default: true
+      selector:
+        boolean: {}
+    presence:
+      name: Seulement si quelqu'un est à la maison (facultatif)
+      default: []
+      selector:
+        entity:
+          multiple: true
+          filter:
+            - domain: [person, binary_sensor]
+
+variables:
+  only_after_sunset: !input only_after_sunset
+  presence: !input presence
+
+triggers:
+  - trigger: state
+    entity_id: !input player
+    to: playing
+    id: start
+  - trigger: state
+    entity_id: !input player
+    from: playing
+    for: !input stop_after
+    id: stop
+
+actions:
+  - choose:
+      - conditions:
+          - condition: trigger
+            id: start
+          - condition: template
+            value_template: >-
+              {{ not only_after_sunset or is_state('sun.sun', 'below_horizon') }}
+          - condition: template
+            value_template: >-
+              {{ presence | length == 0 or presence | select('is_state', ['home', 'on']) | list | length > 0 }}
+        sequence:
+          - action: switch.turn_on
+            target:
+              entity_id: !input sync_switch
+      - conditions:
+          - condition: trigger
+            id: stop
+        sequence:
+          - action: switch.turn_off
+            target:
+              entity_id: !input sync_switch
+
+mode: restart

@@ -1,0 +1,91 @@
+blueprint:
+  name: Light Sync Plus – Réveil lumineux
+  description: >-
+    Allume progressivement les lumières choisies avant l'heure du réveil, les
+    jours choisis. Facultatif : ne rien faire si personne n'est à la maison.
+  domain: automation
+  author: Dujonkev
+  source_url: https://github.com/Dujonkev/light-sync-plus/blob/main/blueprints/automation/light_sync_plus/reveil.yaml
+  homeassistant:
+    min_version: 2024.12.0
+  input:
+    wake_time:
+      name: Heure de début du réveil
+      default: "06:40:00"
+      selector:
+        time: {}
+    weekdays:
+      name: Jours
+      default: [mon, tue, wed, thu, fri]
+      selector:
+        select:
+          multiple: true
+          mode: list
+          options:
+            - label: Lundi
+              value: mon
+            - label: Mardi
+              value: tue
+            - label: Mercredi
+              value: wed
+            - label: Jeudi
+              value: thu
+            - label: Vendredi
+              value: fri
+            - label: Samedi
+              value: sat
+            - label: Dimanche
+              value: sun
+    lights:
+      name: Lumières
+      selector:
+        entity:
+          multiple: true
+          filter:
+            - domain: light
+    duration:
+      name: Durée de la montée
+      default: 20
+      selector:
+        number:
+          min: 1
+          max: 120
+          unit_of_measurement: min
+    brightness:
+      name: Luminosité finale
+      default: 80
+      selector:
+        number:
+          min: 1
+          max: 100
+          unit_of_measurement: "%"
+    person:
+      name: Seulement si cette personne est à la maison (facultatif)
+      default: []
+      selector:
+        entity:
+          multiple: true
+          filter:
+            - domain: person
+
+variables:
+  person: !input person
+
+triggers:
+  - trigger: time
+    at: !input wake_time
+
+conditions:
+  - condition: time
+    weekday: !input weekdays
+  - condition: template
+    value_template: "{{ person | length == 0 or person | select('is_state', 'home') | list | length > 0 }}"
+
+actions:
+  - action: light_sync_plus.reveil
+    data:
+      lumieres: !input lights
+      duree: !input duration
+      luminosite: !input brightness
+
+mode: single
