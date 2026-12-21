@@ -1,12 +1,14 @@
 {
   "domain": "light_sync_plus",
   "name": "Light Sync Plus",
+  "after_dependencies": ["frontend"],
   "codeowners": ["@Dujonkev"],
   "config_flow": true,
   "documentation": "https://github.com/Dujonkev/light-sync-plus",
   "integration_type": "service",
   "iot_class": "calculated",
   "issue_tracker": "https://github.com/Dujonkev/light-sync-plus/issues",
-  "requirements": [],
+  "loggers": ["custom_components.light_sync_plus"],
+  "requirements": ["pillow"],
   "version": "1.2.1"
 }

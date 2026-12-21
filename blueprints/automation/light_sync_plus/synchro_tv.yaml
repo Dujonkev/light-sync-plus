@@ -54,7 +54,8 @@ triggers:
     id: start
   - trigger: state
     entity_id: !input player
-    from: playing
+    not_to:
+      - playing
     for: !input stop_after
     id: stop
 

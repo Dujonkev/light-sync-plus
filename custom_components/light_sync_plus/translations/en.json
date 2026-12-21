@@ -7,8 +7,10 @@
         "data": {
           "name": "Name",
           "lights": "Lights to sync",
+          "ceiling_lights": "Main / ceiling lights (optional)",
           "source": "Screen sync source",
           "native_sync": "Enable native screen modes (Govee DreamView, SignalRGB)",
+          "multi_color_mode": "Multi-color / zonal palette mode",
           "only_on": "Screen sync: only lights that are already on",
           "brightness": "Brightness",
           "interval": "Source read interval",
@@ -19,14 +21,51 @@
         },
         "data_description": {
           "lights": "One entity per physical lamp (avoid Matter/HomeKit, Tuya cloud/local duplicates).",
+          "ceiling_lights": "Lights automatically turned off by dark ambiances (Cinema, Gaming, Night). If empty, a neutral name fallback is used.",
           "source": "Media player (artwork color), camera filming the TV, image, or a light whose color is copied.",
           "native_sync": "Lights offering 'Video: Movie' or 'Screen Ambience' follow the screen themselves, in real time.",
+          "multi_color_mode": "Extracts up to 3 distinct vibrant colors from the source and distributes them across synchronized lights.",
+          "only_on": "If disabled, screen sync also turns on lights that are off.",
+          "slow_interval": "Tuya and Govee cloud rate-limit requests: these lights are updated less often.",
+          "threshold": "Minimum RGB difference before sending a new color (avoids flicker).",
+          "auto_sync": "Starts sync when the source player plays and stops it when it's off or idle (media player source only)."
+        }
+      },
+      "reconfigure": {
+        "title": "Reconfigure Light Sync Plus",
+        "description": "Update your synchronized lights, screen sync source, and settings.",
+        "data": {
+          "lights": "Lights to sync",
+          "ceiling_lights": "Main / ceiling lights (optional)",
+          "source": "Screen sync source",
+          "native_sync": "Enable native screen modes (Govee DreamView, SignalRGB)",
+          "multi_color_mode": "Multi-color / zonal palette mode",
+          "only_on": "Screen sync: only lights that are already on",
+          "brightness": "Brightness",
+          "interval": "Source read interval",
+          "slow_interval": "Minimum interval for cloud lights",
+          "transition": "Transition",
+          "threshold": "Color change threshold",
+          "auto_sync": "Automatic sync"
+        },
+        "data_description": {
+          "lights": "One entity per physical lamp (avoid Matter/HomeKit, Tuya cloud/local duplicates).",
+          "ceiling_lights": "Lights automatically turned off by dark ambiances (Cinema, Gaming, Night). If empty, a neutral name fallback is used.",
+          "source": "Media player (artwork color), camera filming the TV, image, or a light whose color is copied.",
+          "native_sync": "Lights offering 'Video: Movie' or 'Screen Ambience' follow the screen themselves, in real time.",
+          "multi_color_mode": "Extracts up to 3 distinct vibrant colors from the source and distributes them across synchronized lights.",
           "only_on": "If disabled, screen sync also turns on lights that are off.",
           "slow_interval": "Tuya and Govee cloud rate-limit requests: these lights are updated less often.",
           "threshold": "Minimum RGB difference before sending a new color (avoids flicker).",
           "auto_sync": "Starts sync when the source player plays and stops it when it's off or idle (media player source only)."
         }
       }
+    },
+    "error": {
+      "no_lights": "Please select at least one light to synchronize."
+    },
+    "abort": {
+      "reconfigure_successful": "Configuration updated successfully."
     }
   },
   "options": {
@@ -35,8 +74,10 @@
         "title": "Light Sync Plus",
         "data": {
           "lights": "Lights to sync",
+          "ceiling_lights": "Main / ceiling lights (optional)",
           "source": "Screen sync source",
           "native_sync": "Enable native screen modes (Govee DreamView, SignalRGB)",
+          "multi_color_mode": "Multi-color / zonal palette mode",
           "only_on": "Screen sync: only lights that are already on",
           "brightness": "Brightness",
           "interval": "Source read interval",
@@ -47,14 +88,19 @@
         },
         "data_description": {
           "lights": "One entity per physical lamp (avoid Matter/HomeKit, Tuya cloud/local duplicates).",
+          "ceiling_lights": "Lights automatically turned off by dark ambiances (Cinema, Gaming, Night). If empty, a neutral name fallback is used.",
           "source": "Media player (artwork color), camera filming the TV, image, or a light whose color is copied.",
           "native_sync": "Lights offering 'Video: Movie' or 'Screen Ambience' follow the screen themselves, in real time.",
+          "multi_color_mode": "Extracts up to 3 distinct vibrant colors from the source and distributes them across synchronized lights.",
           "only_on": "If disabled, screen sync also turns on lights that are off.",
           "slow_interval": "Tuya and Govee cloud rate-limit requests: these lights are updated less often.",
           "threshold": "Minimum RGB difference before sending a new color (avoids flicker).",
           "auto_sync": "Starts sync when the source player plays and stops it when it's off or idle (media player source only)."
         }
       }
+    },
+    "error": {
+      "no_lights": "Please select at least one light to synchronize."
     }
   },
   "entity": {
@@ -92,6 +138,22 @@
     "sensor": {
       "couleur_actuelle": {
         "name": "Sync color"
+      },
+      "temperature_circadienne": {
+        "name": "Circadian color temperature"
+      },
+      "progression_reveil": {
+        "name": "Wake-up progress"
+      }
+    },
+    "binary_sensor": {
+      "reveil_actif": {
+        "name": "Wake-up active"
+      }
+    },
+    "button": {
+      "arreter_reveil": {
+        "name": "Stop wake-up"
       }
     }
   },
@@ -103,6 +165,10 @@
         "ambiance": {
           "name": "Ambiance",
           "description": "cinema, gaming, neon, aurore, musique, fete, detente, lecture, nuit, eteint, or a saved ambiance name."
+        },
+        "config_entry_id": {
+          "name": "Integration entry",
+          "description": "Optional: target a specific Light Sync Plus instance."
         }
       }
     },
@@ -117,6 +183,10 @@
         "brightness_pct": {
           "name": "Brightness",
           "description": "Brightness in %."
+        },
+        "config_entry_id": {
+          "name": "Integration entry",
+          "description": "Optional: target a specific Light Sync Plus instance."
         }
       }
     },
@@ -127,6 +197,10 @@
         "nom": {
           "name": "Name",
           "description": "Ambiance name."
+        },
+        "config_entry_id": {
+          "name": "Integration entry",
+          "description": "Optional: target a specific Light Sync Plus instance."
         }
       }
     },
@@ -137,6 +211,10 @@
         "nom": {
           "name": "Name",
           "description": "Ambiance name."
+        },
+        "config_entry_id": {
+          "name": "Integration entry",
+          "description": "Optional: target a specific Light Sync Plus instance."
         }
       }
     },
@@ -155,6 +233,10 @@
         "lumieres": {
           "name": "Lights",
           "description": "Empty = all local lights of the integration."
+        },
+        "config_entry_id": {
+          "name": "Integration entry",
+          "description": "Optional: target a specific Light Sync Plus instance."
         }
       }
     },
@@ -173,8 +255,39 @@
         "luminosite": {
           "name": "Final brightness",
           "description": "In %."
+        },
+        "config_entry_id": {
+          "name": "Integration entry",
+          "description": "Optional: target a specific Light Sync Plus instance."
         }
       }
+    },
+    "arreter_reveil": {
+      "name": "Stop wake-up light",
+      "description": "Immediately cancels any running wake-up sunrise ramp.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Integration entry",
+          "description": "Optional: target a specific Light Sync Plus instance."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "unknown_ambiance": {
+      "message": "Unknown ambiance. Available built-in choices: {choices}."
+    },
+    "invalid_ambiance_name": {
+      "message": "Invalid ambiance name '{name}' or already reserved by a built-in ambiance."
+    },
+    "ambiance_not_found": {
+      "message": "Saved ambiance '{name}' was not found."
+    },
+    "entry_not_found": {
+      "message": "Light Sync Plus entry '{entry_id}' was not found or is not loaded."
+    },
+    "no_loaded_entries": {
+      "message": "No loaded Light Sync Plus entries are available."
     }
   }
 }
