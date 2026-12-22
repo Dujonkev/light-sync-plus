@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 1.4.1
+
+- **Correction** : la carte se met à jour toute seule après une nouvelle version. Avant, le navigateur pouvait garder l'ancienne pendant des heures.
+
 ## 1.4.0
 
 - **Trois ambiances** : Noël, Coucher de soleil et Océan.
