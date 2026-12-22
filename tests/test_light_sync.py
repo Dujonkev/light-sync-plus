@@ -534,3 +534,19 @@ async def test_multi_entry_targeting_and_translated_errors(hass) -> None:
         )
     assert err_entry.value.translation_domain == DOMAIN
     assert err_entry.value.translation_key == "entry_not_found"
+
+
+async def test_fade_out_lowers_then_turns_off(hass) -> None:
+    _, on, _ = await _setup(hass)
+    on.clear()
+    manager = hass.config_entries.async_entries(DOMAIN)[0].runtime_data
+    attrs = {"supported_color_modes": ["color_temp"], "brightness": 204}
+    hass.states.async_set("light.white", "on", attrs)
+    with (
+        patch("custom_components.light_sync_plus.manager.WAKE_STEP_S", 0.01),
+        patch.object(manager, "_turn_off", AsyncMock()) as off,
+    ):
+        await manager.async_fade_out(["light.white", "light.eteinte"], minutes=0.001)
+    levels = [c.data["brightness_pct"] for c in on if c.data["entity_id"] == "light.white"]
+    assert levels == sorted(levels, reverse=True) and levels[0] < 80
+    off.assert_awaited_once_with("light.white")

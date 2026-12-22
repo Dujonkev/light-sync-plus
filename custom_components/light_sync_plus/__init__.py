@@ -24,6 +24,7 @@ from .const import (
     PLATFORMS,
     SERVICE_APPLY_AMBIANCE,
     SERVICE_DELETE_AMBIANCE,
+    SERVICE_FADE_OUT,
     SERVICE_FLASH,
     SERVICE_SAVE_AMBIANCE,
     SERVICE_STOP_WAKE,
@@ -41,6 +42,13 @@ _OPT_ENTRY = {vol.Optional(CONF_CONFIG_ENTRY_ID): cv.string}
 SCHEMA_AMBIANCE = vol.Schema({vol.Required(ATTR_AMBIANCE): cv.string, **_OPT_ENTRY})
 SCHEMA_NAME = vol.Schema({vol.Required(ATTR_NAME): cv.string, **_OPT_ENTRY})
 SCHEMA_STOP_WAKE = vol.Schema(_OPT_ENTRY)
+SCHEMA_FADE_OUT = vol.Schema(
+    {
+        vol.Required("lumieres"): cv.entity_ids,
+        vol.Optional("duree", default=15): vol.All(vol.Coerce(float), vol.Range(min=1, max=120)),
+        **_OPT_ENTRY,
+    }
+)
 SCHEMA_COLOR = vol.Schema(
     {
         vol.Required(ATTR_RGB_COLOR): vol.All(
@@ -200,6 +208,10 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
             call.data["lumieres"], call.data["duree"], call.data["luminosite"]
         )
 
+    async def fade_out(call: ServiceCall) -> None:
+        managers = _target_managers(hass, call.data.get(CONF_CONFIG_ENTRY_ID))
+        await managers[0].async_start_fade_out(call.data["lumieres"], call.data["duree"])
+
     async def stop_wake(call: ServiceCall) -> None:
         for manager in _target_managers(hass, call.data.get(CONF_CONFIG_ENTRY_ID)):
             await manager.async_stop_wake_up()
@@ -214,6 +226,7 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
     hass.services.async_register(DOMAIN, SERVICE_SYNC_COLOR, sync_color, schema=SCHEMA_COLOR)
     hass.services.async_register(DOMAIN, SERVICE_FLASH, flash, schema=SCHEMA_FLASH)
     hass.services.async_register(DOMAIN, SERVICE_WAKE, wake, schema=SCHEMA_WAKE)
+    hass.services.async_register(DOMAIN, SERVICE_FADE_OUT, fade_out, schema=SCHEMA_FADE_OUT)
     hass.services.async_register(DOMAIN, SERVICE_STOP_WAKE, stop_wake, schema=SCHEMA_STOP_WAKE)
     return True
 

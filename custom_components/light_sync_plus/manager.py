@@ -125,6 +125,7 @@ class LightSyncManager:
         self.wake_up_active = False
         self.wake_up_progress: int | None = None
         self._wake_up_task: asyncio.Task[None] | None = None
+        self._fade_task: asyncio.Task[None] | None = None
         self.custom: dict[str, dict[str, dict[str, Any]]] = {}
         self._store: Store[dict[str, Any]] = Store(
             hass, STORAGE_VERSION, f"{DOMAIN}.{entry.entry_id}"
@@ -830,7 +831,8 @@ class LightSyncManager:
         )
 
     async def async_stop_wake_up(self) -> bool:
-        """Annule un réveil progressif en cours."""
+        """Annule un réveil progressif ou une extinction douce en cours."""
+        faded = await self.async_stop_fade_out()
         task = self._wake_up_task
         if task is not None and not task.done():
             task.cancel()
@@ -842,7 +844,7 @@ class LightSyncManager:
             self.wake_up_active = False
             self.wake_up_progress = None
             self._notify()
-        return False
+        return faded
 
     async def async_wake_up(
         self, entity_ids: list[str], minutes: float = 20, brightness: int = 80
@@ -910,6 +912,73 @@ class LightSyncManager:
             if self._wake_up_task is asyncio.current_task():
                 self._wake_up_task = None
             self._notify()
+
+    async def async_start_fade_out(self, entity_ids: list[str], minutes: float = 15) -> None:
+        """Baisse doucement les lumières puis les éteint (coucher)."""
+        await self.async_stop_wake_up()
+        self._fade_task = self.entry.async_create_background_task(
+            self.hass,
+            self.async_fade_out(entity_ids, minutes),
+            f"{DOMAIN}_extinction_{self.entry.entry_id}",
+        )
+
+    async def async_stop_fade_out(self) -> bool:
+        """Annule une extinction douce : les lumières restent à leur niveau actuel."""
+        task, self._fade_task = self._fade_task, None
+        if task is None or task.done():
+            return False
+        task.cancel()
+        with contextlib.suppress(asyncio.CancelledError):
+            await task
+        return True
+
+    async def async_fade_out(self, entity_ids: list[str], minutes: float = 15) -> None:
+        """Part de la luminosité de chaque lumière et descend jusqu'à l'extinction.
+
+        Une lumière éteinte, ou rallumée plus fort à la main, est laissée tranquille.
+        """
+        levels: dict[str, float] = {}
+        for entity_id in dict.fromkeys(entity_ids):
+            state = self.hass.states.get(entity_id)
+            if state is not None and state.state == STATE_ON:
+                raw = state.attributes.get(ATTR_BRIGHTNESS)
+                levels[entity_id] = float(raw if raw is not None else 255) / 255 * 100
+        # Comparé au dernier niveau observé : une lampe lente à répondre n'est pas
+        # prise pour une lampe rallumée à la main.
+        seen = dict(levels)
+        steps = max(1, int(minutes * 60 // WAKE_STEP_S))
+        for step in range(1, steps + 1):
+            await asyncio.sleep(WAKE_STEP_S)
+            ratio = 1 - step / steps
+            calls = []
+            for entity_id in list(seen):
+                state = self.hass.states.get(entity_id)
+                if state is None or state.state != STATE_ON:
+                    del seen[entity_id]
+                    continue
+                raw = state.attributes.get(ATTR_BRIGHTNESS)
+                current = seen[entity_id] if raw is None else float(raw) / 255 * 100
+                if current > seen[entity_id] + 10:
+                    del seen[entity_id]
+                    continue
+                seen[entity_id] = current
+                if step == steps:
+                    calls.append(self._turn_off(entity_id))
+                    continue
+                level = max(1, round(levels[entity_id] * ratio))
+                calls.append(
+                    self._turn_on(
+                        {
+                            ATTR_ENTITY_ID: entity_id,
+                            ATTR_BRIGHTNESS_PCT: level,
+                            ATTR_TRANSITION: min(WAKE_STEP_S, 10),
+                        }
+                    )
+                )
+            if calls:
+                await asyncio.gather(*calls, return_exceptions=True)
+            if not seen:
+                return
 
     async def async_shutdown(self) -> None:
         self._clear_circadian_listeners()

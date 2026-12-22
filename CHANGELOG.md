@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 1.4.0
+
+- **Trois ambiances** : Noël, Coucher de soleil et Océan.
+- **Extinction douce** : nouvelle action `light_sync_plus.extinction_douce` qui baisse les lumières allumées puis les éteint, en 1 à 120 minutes. Une lumière rallumée à la main est laissée tranquille.
+- **Carte refaite** : bandeau aux couleurs de l'ambiance, pastilles plus grandes et bouton « Extinction douce ».
+
 ## 1.3.0
 
 - **Carte Lovelace intégrée** pour piloter synchro et ambiances depuis le tableau de bord.

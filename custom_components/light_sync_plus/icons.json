@@ -83,6 +83,9 @@
     },
     "arreter_reveil": {
       "service": "mdi:alarm-off"
+    },
+    "extinction_douce": {
+      "service": "mdi:weather-sunset-down"
     }
   }
 }

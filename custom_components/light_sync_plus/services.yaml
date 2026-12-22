@@ -114,6 +114,26 @@ reveil:
       selector:
         config_entry:
           integration: light_sync_plus
+extinction_douce:
+  fields:
+    lumieres:
+      required: true
+      selector:
+        entity:
+          domain: light
+          multiple: true
+    duree:
+      default: 15
+      selector:
+        number:
+          min: 1
+          max: 120
+          unit_of_measurement: min
+    config_entry_id:
+      required: false
+      selector:
+        config_entry:
+          integration: light_sync_plus
 arreter_reveil:
   fields:
     config_entry_id:

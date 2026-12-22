@@ -82,6 +82,24 @@ AMBIANCES: dict[str, Ambiance] = {
         effects=["Scene: Sleep-A"],
         turn_off_ceiling=True,
     ),
+    "noel": Ambiance(
+        name="Noël",
+        palette=[(255, 20, 20), (0, 200, 60), (255, 170, 60)],
+        brightness=70,
+        effects=["Scene: Christmas", "Christmas", "Merry Christmas"],
+    ),
+    "coucher_soleil": Ambiance(
+        name="Coucher de soleil",
+        palette=[(255, 90, 20), (255, 40, 90), (255, 150, 60)],
+        brightness=55,
+        effects=["Scene: Sunset", "Sunset", "Sunset Glow"],
+    ),
+    "ocean": Ambiance(
+        name="Océan",
+        palette=[(0, 90, 255), (0, 200, 220), (0, 255, 180)],
+        brightness=55,
+        effects=["Scene: Ocean", "Ocean", "Pacifica"],
+    ),
     "eteint": Ambiance(name="Tout éteindre", all_off=True),
 }
 

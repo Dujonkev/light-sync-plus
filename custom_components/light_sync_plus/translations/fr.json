@@ -126,7 +126,10 @@
           "lecture": "Lecture",
           "nuit": "Nuit",
           "eteint": "Tout éteindre",
-          "musique": "Musique"
+          "musique": "Musique",
+          "noel": "Noël",
+          "coucher_soleil": "Coucher de soleil",
+          "ocean": "Océan"
         }
       }
     },
@@ -266,6 +269,24 @@
       "name": "Arrêter le réveil progressif",
       "description": "Interrompt immédiatement tout réveil lumineux en cours.",
       "fields": {
+        "config_entry_id": {
+          "name": "Entrée d'intégration",
+          "description": "Facultatif : cibler une instance précise de Light Sync Plus."
+        }
+      }
+    },
+    "extinction_douce": {
+      "name": "Extinction douce",
+      "description": "Baisse doucement les lumières depuis leur luminosité actuelle, puis les éteint. L'action « Arrêter le réveil » l'interrompt aussi.",
+      "fields": {
+        "lumieres": {
+          "name": "Lumières",
+          "description": "Lumières à éteindre doucement."
+        },
+        "duree": {
+          "name": "Durée",
+          "description": "Minutes avant l'extinction complète."
+        },
         "config_entry_id": {
           "name": "Entrée d'intégration",
           "description": "Facultatif : cibler une instance précise de Light Sync Plus."
