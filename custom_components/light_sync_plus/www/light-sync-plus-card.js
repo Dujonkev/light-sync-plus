@@ -10,6 +10,9 @@ const BUILTIN_AMBIANCES = [
   { key: "detente", en: "Relax", fr: "Détente", icon: "mdi:candle", colors: ["#ffaa5a", "#ff7733"] },
   { key: "lecture", en: "Reading", fr: "Lecture", icon: "mdi:book-open-variant", colors: ["#fff1d6", "#e0e8ff"] },
   { key: "nuit", en: "Night", fr: "Nuit", icon: "mdi:weather-night", colors: ["#ff5000", "#1a0b04"] },
+  { key: "coucher_soleil", en: "Sunset", fr: "Coucher de soleil", icon: "mdi:weather-sunset", colors: ["#ff5a14", "#ff285a", "#ff963c"] },
+  { key: "ocean", en: "Ocean", fr: "Océan", icon: "mdi:waves", colors: ["#005aff", "#00c8dc", "#00ffb4"] },
+  { key: "noel", en: "Christmas", fr: "Noël", icon: "mdi:pine-tree", colors: ["#e01414", "#00a83a"] },
   { key: "eteint", en: "All off", fr: "Éteindre", icon: "mdi:lightbulb-off", colors: ["#424242", "#1c1c1c"] },
 ];
 
@@ -28,6 +31,9 @@ const I18N = {
     saveBtn: "Save",
     flash: "Flash alert",
     wakeStart: "Wake-up",
+    fade: "Fade out",
+    noFadeLights: "No light is on to fade out.",
+    fading: "The lights will fade out over {n} minutes.",
     wakeStop: "Stop wake-up",
     wakeRunning: "Wake-up in progress",
     noWakeLights: "Configure wake_lights in card YAML to start wake-up directly.",
@@ -45,6 +51,9 @@ const I18N = {
     saveBtn: "Enregistrer",
     flash: "Alerte flash",
     wakeStart: "Réveil",
+    fade: "Extinction douce",
+    noFadeLights: "Aucune lumière allumée à éteindre.",
+    fading: "Les lumières vont s'éteindre en {n} minutes.",
     wakeStop: "Arrêter le réveil",
     wakeRunning: "Réveil en cours",
     noWakeLights: "Configurez wake_lights dans le YAML de la carte pour lancer un réveil.",
@@ -341,12 +350,6 @@ class LightSyncPlusCard extends HTMLElement {
           overflow: hidden;
           position: relative;
         }
-        .glow-strip {
-          height: 5px;
-          width: 100%;
-          background: ${glowCss};
-          transition: background 0.4s ease;
-        }
         .body {
           padding: 16px;
           display: flex;
@@ -354,6 +357,10 @@ class LightSyncPlusCard extends HTMLElement {
           gap: 14px;
         }
         .header {
+          margin: -16px -16px 2px;
+          padding: 18px;
+          background: ${paletteAttr.length > 1 ? glowCss : hexColor ? `linear-gradient(135deg, ${hexColor}, #1b1464)` : "linear-gradient(135deg, #5f3dc4, #c2255c)"};
+          transition: background 0.4s ease;
           display: flex;
           align-items: center;
           justify-content: space-between;
@@ -371,14 +378,15 @@ class LightSyncPlusCard extends HTMLElement {
           border-radius: 50%;
           background: ${glowCss};
           box-shadow: ${glowShadow};
-          border: 2px solid var(--divider-color, rgba(255,255,255,0.2));
+          border: 3px solid rgba(255,255,255,0.75);
           flex-shrink: 0;
           transition: background 0.3s ease, box-shadow 0.3s ease;
         }
         .title {
-          font-size: 1.05rem;
-          font-weight: 600;
-          color: var(--primary-text-color);
+          font-size: 1.25rem;
+          font-weight: 700;
+          color: #fff;
+          text-shadow: 0 1px 3px rgba(0,0,0,0.55);
           white-space: nowrap;
           overflow: hidden;
           text-overflow: ellipsis;
@@ -388,8 +396,8 @@ class LightSyncPlusCard extends HTMLElement {
           font-size: 0.78rem;
           padding: 3px 8px;
           border-radius: 999px;
-          background: var(--secondary-background-color, rgba(127,127,127,0.14));
-          color: var(--secondary-text-color);
+          background: rgba(0,0,0,0.45);
+          color: #fff;
         }
         .toggles {
           display: grid;
@@ -449,27 +457,21 @@ class LightSyncPlusCard extends HTMLElement {
         .section-label {
           font-size: 0.78rem;
           font-weight: 600;
-          text-transform: uppercase;
-          letter-spacing: 0.04em;
-          color: var(--secondary-text-color);
+          color: var(--primary-text-color);
+          font-size: 0.95rem;
         }
         .swatch-grid {
           display: grid;
-          grid-template-columns: repeat(5, minmax(0, 1fr));
+          grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
           gap: 8px;
-        }
-        @media (max-width: 420px) {
-          .swatch-grid {
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-          }
         }
         .swatch {
           display: flex;
           flex-direction: column;
           align-items: center;
           gap: 5px;
-          padding: 8px 4px;
-          border-radius: 12px;
+          padding: 6px 6px 9px;
+          border-radius: 16px;
           border: 1px solid transparent;
           background: var(--secondary-background-color, rgba(127,127,127,0.08));
           color: var(--primary-text-color);
@@ -485,24 +487,24 @@ class LightSyncPlusCard extends HTMLElement {
           box-shadow: 0 0 0 1px var(--primary-color);
         }
         .swatch-dot {
-          width: 34px;
-          height: 34px;
-          border-radius: 50%;
+          width: 100%;
+          height: 46px;
+          border-radius: 12px;
           display: flex;
           align-items: center;
           justify-content: center;
           color: #ffffff;
-          --mdc-icon-size: 18px;
+          --mdc-icon-size: 24px;
+          filter: saturate(1.05);
           text-shadow: 0 1px 2px rgba(0,0,0,0.5);
         }
         .swatch-label {
-          font-size: 0.73rem;
+          font-size: 0.8rem;
           text-align: center;
-          line-height: 1.15;
+          line-height: 1.3;
           max-width: 100%;
           overflow: hidden;
           text-overflow: ellipsis;
-          white-space: nowrap;
         }
         .custom-list {
           display: flex;
@@ -615,7 +617,6 @@ class LightSyncPlusCard extends HTMLElement {
         }
       </style>
       <ha-card>
-        <div class="glow-strip"></div>
         ${
           !anyFound
             ? `<div class="empty">${escapeHtml(this._t("noEntities"))}</div>`
@@ -691,6 +692,10 @@ class LightSyncPlusCard extends HTMLElement {
               <button class="action-btn" id="btn-flash">
                 <ha-icon icon="mdi:alarm-light-outline"></ha-icon>
                 <span>${escapeHtml(this._t("flash"))}</span>
+              </button>
+              <button class="action-btn" id="btn-fade">
+                <ha-icon icon="mdi:weather-sunset-down"></ha-icon>
+                <span>${escapeHtml(this._t("fade"))}</span>
               </button>
               ${
                 wakeActive
@@ -804,6 +809,24 @@ class LightSyncPlusCard extends HTMLElement {
       flashBtn.addEventListener("click", () => {
         this._statusMessage = "";
         this._callService("light_sync_plus", "alerte_lumineuse", this._serviceData());
+      });
+    }
+
+    const fadeBtn = root.getElementById("btn-fade");
+    if (fadeBtn) {
+      fadeBtn.addEventListener("click", () => {
+        // fade_lights dans le YAML, sinon toutes les lumières allumées qui savent varier.
+        const chosen = Array.isArray(this._config.fade_lights) ? this._config.fade_lights : null;
+        const lights = (chosen || Object.keys(this._hass.states).filter((id) => id.startsWith("light."))).filter((id) => {
+          const s = this._hass.states[id];
+          return s && s.state === "on" && (chosen || !Array.isArray(s.attributes.entity_id));
+        });
+        const minutes = Number(this._config.fade_duration) || 15;
+        if (lights.length) {
+          this._callService("light_sync_plus", "extinction_douce", this._serviceData({ lumieres: lights, duree: minutes }));
+        }
+        this._statusMessage = lights.length ? this._t("fading").replace("{n}", minutes) : this._t("noFadeLights");
+        this._render();
       });
     }
 

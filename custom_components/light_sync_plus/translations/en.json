@@ -126,7 +126,10 @@
           "lecture": "Reading",
           "nuit": "Night",
           "eteint": "All off",
-          "musique": "Music"
+          "musique": "Music",
+          "noel": "Christmas",
+          "coucher_soleil": "Sunset",
+          "ocean": "Ocean"
         }
       }
     },
@@ -266,6 +269,24 @@
       "name": "Stop wake-up light",
       "description": "Immediately cancels any running wake-up sunrise ramp.",
       "fields": {
+        "config_entry_id": {
+          "name": "Integration entry",
+          "description": "Optional: target a specific Light Sync Plus instance."
+        }
+      }
+    },
+    "extinction_douce": {
+      "name": "Fade out",
+      "description": "Slowly dims the lights from their current brightness, then turns them off. The stop wake-up action also stops it.",
+      "fields": {
+        "lumieres": {
+          "name": "Lights",
+          "description": "Lights to fade out."
+        },
+        "duree": {
+          "name": "Duration",
+          "description": "Minutes until the lights are off."
+        },
         "config_entry_id": {
           "name": "Integration entry",
           "description": "Optional: target a specific Light Sync Plus instance."

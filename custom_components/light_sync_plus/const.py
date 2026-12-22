@@ -66,6 +66,7 @@ SERVICE_SAVE_AMBIANCE = "enregistrer_ambiance"
 SERVICE_FLASH = "alerte_lumineuse"
 SERVICE_WAKE = "reveil"
 SERVICE_STOP_WAKE = "arreter_reveil"
+SERVICE_FADE_OUT = "extinction_douce"
 SERVICE_DELETE_AMBIANCE = "supprimer_ambiance"
 ATTR_NAME = "nom"
 STORAGE_VERSION = 1

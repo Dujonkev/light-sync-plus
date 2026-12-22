@@ -52,7 +52,7 @@ Govee, Hue, WLED, SignalRGB, Zigbee2MQTT, Tuya, Twinkly… Light Sync Plus pilot
 | --- | --- |
 | 📺 **Synchro écran** | Les lumières suivent la TV ou le PC. Govee DreamView et SignalRGB lancent leur mode écran natif en temps réel ; les autres prennent la couleur dominante (ou une palette multi-couleurs jusqu'à 3 teintes) de la source. |
 | ▶️ **Synchro automatique** | (option) Démarre quand le lecteur joue, s'arrête quand il s'éteint ou devient inactif. |
-| 🎨 **Ambiances** | Cinéma, Gaming néon, Néon, Aurore boréale, Musique, Soirée, Détente, Lecture, Nuit, Tout éteindre : en un clic sur toute la maison. |
+| 🎨 **Ambiances** | Cinéma, Gaming néon, Néon, Aurore boréale, Musique, Soirée, Détente, Lecture, Nuit, Coucher de soleil, Océan, Noël, Tout éteindre : en un clic sur toute la maison. |
 | 💾 **Vos ambiances** | Réglez vos lumières, enregistrez-les sous un nom : l'ambiance apparaît dans la liste. |
 | 🚨 **Alerte lumineuse** | Les lumières clignotent (rouge par défaut) puis reviennent **exactement** à leur état d'avant. Blueprint fourni (Frigate, sonnette, porte…). |
 | 🌞 **Lumière selon l'heure** | Blanc froid quand le soleil est haut, de plus en plus chaud le soir. Applique immédiatement la bonne teinte dès qu'une lumière s'allume et garde sa luminosité. |
@@ -115,6 +115,9 @@ Choisissez une ambiance dans l'entité **Ambiance** ou avec l'action `light_sync
 | 🛋️ Détente | `detente` |
 | 📖 Lecture | `lecture` |
 | 🌙 Nuit | `nuit` |
+| 🌇 Coucher de soleil | `coucher_soleil` |
+| 🌊 Océan | `ocean` |
+| 🎄 Noël | `noel` |
 | ⚫ Tout éteindre | `eteint` |
 
 **Vos propres ambiances** : réglez vos lumières comme vous le souhaitez, puis appelez `light_sync_plus.enregistrer_ambiance` avec un nom. Elle s'ajoute à la liste; `light_sync_plus.supprimer_ambiance` la retire.
@@ -141,6 +144,7 @@ Choisissez une ambiance dans l'entité **Ambiance** ou avec l'action `light_sync
 | `light_sync_plus.synchroniser_couleur` | `rgb_color`, `brightness_pct` : envoie une couleur à toutes les lumières |
 | `light_sync_plus.enregistrer_ambiance` | `nom` : enregistre l'état actuel des lumières |
 | `light_sync_plus.supprimer_ambiance` | `nom` |
+| `light_sync_plus.extinction_douce` | `lumieres`, `duree` (1 à 120 minutes) : baisse les lumières puis les éteint |
 | `light_sync_plus.alerte_lumineuse` | `couleur` (rouge par défaut), `clignotements` (1 à 10, 3 par défaut), `lumieres` (facultatif) |
 | `light_sync_plus.reveil` | `lumieres`, `duree` en minutes (1 à 120, 20 par défaut), `luminosite` finale en % (80 par défaut), `config_entry_id` (facultatif) |
 | `light_sync_plus.arreter_reveil` | Interrompt immédiatement tout réveil en cours (`config_entry_id` facultatif) |
@@ -169,6 +173,8 @@ data:
 ```
 
 ## 🃏 Carte et blueprints
+
+<p align="center"><img src="docs/carte.png" alt="Carte Light Sync Plus, thèmes clair et sombre" width="720"></p>
 
 **Carte Lovelace personnalisée (enregistrée automatiquement)** : ajoutez simplement la carte **Light Sync Plus** depuis le sélecteur de cartes ou en YAML :
 
