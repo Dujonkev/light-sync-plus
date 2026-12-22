@@ -278,13 +278,13 @@
       "message": "Unknown ambiance. Available built-in choices: {choices}."
     },
     "invalid_ambiance_name": {
-      "message": "Invalid ambiance name '{name}' or already reserved by a built-in ambiance."
+      "message": "Invalid ambiance name \"{name}\" or already reserved by a built-in ambiance."
     },
     "ambiance_not_found": {
-      "message": "Saved ambiance '{name}' was not found."
+      "message": "Saved ambiance \"{name}\" was not found."
     },
     "entry_not_found": {
-      "message": "Light Sync Plus entry '{entry_id}' was not found or is not loaded."
+      "message": "Light Sync Plus entry \"{entry_id}\" was not found or is not loaded."
     },
     "no_loaded_entries": {
       "message": "No loaded Light Sync Plus entries are available."
