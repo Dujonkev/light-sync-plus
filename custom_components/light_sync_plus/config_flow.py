@@ -18,18 +18,21 @@ from homeassistant.helpers import selector
 
 from .const import (
     CONF_AUTO_SYNC,
-    DEFAULT_AUTO_SYNC,
     CONF_BRIGHTNESS,
+    CONF_CEILING_LIGHTS,
     CONF_INTERVAL,
     CONF_LIGHTS,
+    CONF_MULTI_COLOR,
     CONF_NATIVE_SYNC,
     CONF_ONLY_ON,
     CONF_SLOW_INTERVAL,
     CONF_SOURCE,
     CONF_THRESHOLD,
     CONF_TRANSITION,
+    DEFAULT_AUTO_SYNC,
     DEFAULT_BRIGHTNESS,
     DEFAULT_INTERVAL,
+    DEFAULT_MULTI_COLOR,
     DEFAULT_NAME,
     DEFAULT_NATIVE_SYNC,
     DEFAULT_ONLY_ON,
@@ -37,7 +40,6 @@ from .const import (
     DEFAULT_THRESHOLD,
     DEFAULT_TRANSITION,
     DOMAIN,
-    RECOMMENDED_LIGHTS,
 )
 
 LIGHTS_SELECTOR = selector.EntitySelector(
@@ -65,12 +67,18 @@ def _options_schema(values: dict[str, Any]) -> vol.Schema:
     return vol.Schema(
         {
             vol.Required(CONF_LIGHTS, default=values.get(CONF_LIGHTS, [])): LIGHTS_SELECTOR,
+            vol.Optional(
+                CONF_CEILING_LIGHTS, default=values.get(CONF_CEILING_LIGHTS, [])
+            ): LIGHTS_SELECTOR,
             vol.Optional(CONF_SOURCE, description={"suggested_value": source}): SOURCE_SELECTOR,
             vol.Required(
                 CONF_AUTO_SYNC, default=values.get(CONF_AUTO_SYNC, DEFAULT_AUTO_SYNC)
             ): selector.BooleanSelector(),
             vol.Required(
                 CONF_NATIVE_SYNC, default=values.get(CONF_NATIVE_SYNC, DEFAULT_NATIVE_SYNC)
+            ): selector.BooleanSelector(),
+            vol.Required(
+                CONF_MULTI_COLOR, default=values.get(CONF_MULTI_COLOR, DEFAULT_MULTI_COLOR)
             ): selector.BooleanSelector(),
             vol.Required(
                 CONF_ONLY_ON, default=values.get(CONF_ONLY_ON, DEFAULT_ONLY_ON)
@@ -96,20 +104,45 @@ def _options_schema(values: dict[str, Any]) -> vol.Schema:
 
 
 class LightSyncConfigFlow(ConfigFlow, domain=DOMAIN):
-    """Assistant de création."""
+    """Assistant de création et de reconfiguration."""
 
     VERSION = 1
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        errors: dict[str, str] = {}
         if user_input is not None:
-            name = user_input.pop(CONF_NAME, DEFAULT_NAME)
-            return self.async_create_entry(title=name, data=user_input)
+            if not user_input.get(CONF_LIGHTS):
+                errors[CONF_LIGHTS] = "no_lights"
+            else:
+                name = user_input.pop(CONF_NAME, DEFAULT_NAME)
+                return self.async_create_entry(title=name, data=user_input)
 
-        existing = [e for e in RECOMMENDED_LIGHTS if self.hass.states.get(e)]
-        schema = vol.Schema({vol.Required(CONF_NAME, default=DEFAULT_NAME): str}).extend(
-            _options_schema({CONF_LIGHTS: existing}).schema
+        values = user_input or {CONF_LIGHTS: []}
+        name_default = values.get(CONF_NAME, DEFAULT_NAME)
+        schema = vol.Schema({vol.Required(CONF_NAME, default=name_default): str}).extend(
+            _options_schema(values).schema
         )
-        return self.async_show_form(step_id="user", data_schema=schema)
+        return self.async_show_form(step_id="user", data_schema=schema, errors=errors)
+
+    async def async_step_reconfigure(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        reconfigure_entry = self._get_reconfigure_entry()
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            if not user_input.get(CONF_LIGHTS):
+                errors[CONF_LIGHTS] = "no_lights"
+            else:
+                return self.async_update_reload_and_abort(
+                    reconfigure_entry,
+                    data_updates=user_input,
+                    options={},
+                )
+
+        values = user_input or {**reconfigure_entry.data, **reconfigure_entry.options}
+        return self.async_show_form(
+            step_id="reconfigure", data_schema=_options_schema(values), errors=errors
+        )
 
     @staticmethod
     @callback
@@ -121,7 +154,14 @@ class LightSyncOptionsFlow(OptionsFlow):
     """Modifier les lumières, la source et les réglages."""
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        errors: dict[str, str] = {}
         if user_input is not None:
-            return self.async_create_entry(data=user_input)
-        values = {**self.config_entry.data, **self.config_entry.options}
-        return self.async_show_form(step_id="init", data_schema=_options_schema(values))
+            if not user_input.get(CONF_LIGHTS):
+                errors[CONF_LIGHTS] = "no_lights"
+            else:
+                return self.async_create_entry(data=user_input)
+
+        values = user_input or {**self.config_entry.data, **self.config_entry.options}
+        return self.async_show_form(
+            step_id="init", data_schema=_options_schema(values), errors=errors
+        )

@@ -12,7 +12,7 @@ blueprint:
   input:
     capteur:
       name: Capteur déclencheur
-      description: Par exemple binary_sensor.parking_scooter_person_occupancy (Frigate).
+      description: Par exemple binary_sensor.entree_personne (Frigate, détecteur de mouvement, sonnette).
       selector:
         entity:
           filter:

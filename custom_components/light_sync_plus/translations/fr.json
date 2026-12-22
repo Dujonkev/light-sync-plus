@@ -3,12 +3,14 @@
     "step": {
       "user": {
         "title": "Light Sync Plus",
-        "description": "Synchronise toutes tes lumières avec la TV / le PC et applique des ambiances à toute la maison.",
+        "description": "Synchronise toutes vos lumières avec la TV / le PC et applique des ambiances à toute la maison.",
         "data": {
           "name": "Nom",
           "lights": "Lumières à synchroniser",
+          "ceiling_lights": "Lumières principales / plafonniers (facultatif)",
           "source": "Source de la synchro écran",
           "native_sync": "Activer les modes écran natifs (Govee DreamView, SignalRGB)",
+          "multi_color_mode": "Mode palette multi-couleurs / zonal",
           "only_on": "Synchro écran : seulement les lumières déjà allumées",
           "brightness": "Luminosité",
           "interval": "Intervalle de lecture de la source",
@@ -19,14 +21,51 @@
         },
         "data_description": {
           "lights": "Une seule entité par lampe physique (évite les doublons Matter/HomeKit, Tuya cloud/local…).",
+          "ceiling_lights": "Lumières éteintes automatiquement par les ambiances sombres (Cinéma, Gaming, Nuit). Si vide, un repli neutre sur le nom est utilisé.",
           "source": "Lecteur média (couleur de la pochette/vignette), caméra filmant la TV, image, ou lumière dont on copie la couleur.",
           "native_sync": "Les lumières qui ont « Video: Movie » ou « Screen Ambience » suivent l'écran elles-mêmes, en temps réel.",
+          "multi_color_mode": "Extrait jusqu'à 3 couleurs vives distinctes de la source et les répartit sur les lumières synchronisées.",
+          "only_on": "Si désactivé, la synchro allume aussi les lumières éteintes.",
+          "slow_interval": "Tuya et Govee cloud limitent le nombre de requêtes : ces lumières sont mises à jour moins souvent.",
+          "threshold": "Écart RVB minimal avant de renvoyer une nouvelle couleur (évite le clignotement).",
+          "auto_sync": "Démarre la synchro quand le lecteur source joue et l'arrête quand il est éteint ou inactif (source « lecteur média » uniquement)."
+        }
+      },
+      "reconfigure": {
+        "title": "Reconfigurer Light Sync Plus",
+        "description": "Modifiez vos lumières synchronisées, la source de synchro écran et les réglages.",
+        "data": {
+          "lights": "Lumières à synchroniser",
+          "ceiling_lights": "Lumières principales / plafonniers (facultatif)",
+          "source": "Source de la synchro écran",
+          "native_sync": "Activer les modes écran natifs (Govee DreamView, SignalRGB)",
+          "multi_color_mode": "Mode palette multi-couleurs / zonal",
+          "only_on": "Synchro écran : seulement les lumières déjà allumées",
+          "brightness": "Luminosité",
+          "interval": "Intervalle de lecture de la source",
+          "slow_interval": "Intervalle minimum pour les lumières cloud",
+          "transition": "Transition",
+          "threshold": "Seuil de changement de couleur",
+          "auto_sync": "Synchro automatique"
+        },
+        "data_description": {
+          "lights": "Une seule entité par lampe physique (évite les doublons Matter/HomeKit, Tuya cloud/local…).",
+          "ceiling_lights": "Lumières éteintes automatiquement par les ambiances sombres (Cinéma, Gaming, Nuit). Si vide, un repli neutre sur le nom est utilisé.",
+          "source": "Lecteur média (couleur de la pochette/vignette), caméra filmant la TV, image, ou lumière dont on copie la couleur.",
+          "native_sync": "Les lumières qui ont « Video: Movie » ou « Screen Ambience » suivent l'écran elles-mêmes, en temps réel.",
+          "multi_color_mode": "Extrait jusqu'à 3 couleurs vives distinctes de la source et les répartit sur les lumières synchronisées.",
           "only_on": "Si désactivé, la synchro allume aussi les lumières éteintes.",
           "slow_interval": "Tuya et Govee cloud limitent le nombre de requêtes : ces lumières sont mises à jour moins souvent.",
           "threshold": "Écart RVB minimal avant de renvoyer une nouvelle couleur (évite le clignotement).",
           "auto_sync": "Démarre la synchro quand le lecteur source joue et l'arrête quand il est éteint ou inactif (source « lecteur média » uniquement)."
         }
       }
+    },
+    "error": {
+      "no_lights": "Veuillez sélectionner au moins une lumière à synchroniser."
+    },
+    "abort": {
+      "reconfigure_successful": "Configuration mise à jour avec succès."
     }
   },
   "options": {
@@ -35,8 +74,10 @@
         "title": "Light Sync Plus",
         "data": {
           "lights": "Lumières à synchroniser",
+          "ceiling_lights": "Lumières principales / plafonniers (facultatif)",
           "source": "Source de la synchro écran",
           "native_sync": "Activer les modes écran natifs (Govee DreamView, SignalRGB)",
+          "multi_color_mode": "Mode palette multi-couleurs / zonal",
           "only_on": "Synchro écran : seulement les lumières déjà allumées",
           "brightness": "Luminosité",
           "interval": "Intervalle de lecture de la source",
@@ -47,14 +88,19 @@
         },
         "data_description": {
           "lights": "Une seule entité par lampe physique (évite les doublons Matter/HomeKit, Tuya cloud/local…).",
+          "ceiling_lights": "Lumières éteintes automatiquement par les ambiances sombres (Cinéma, Gaming, Nuit). Si vide, un repli neutre sur le nom est utilisé.",
           "source": "Lecteur média (couleur de la pochette/vignette), caméra filmant la TV, image, ou lumière dont on copie la couleur.",
           "native_sync": "Les lumières qui ont « Video: Movie » ou « Screen Ambience » suivent l'écran elles-mêmes, en temps réel.",
+          "multi_color_mode": "Extrait jusqu'à 3 couleurs vives distinctes de la source et les répartit sur les lumières synchronisées.",
           "only_on": "Si désactivé, la synchro allume aussi les lumières éteintes.",
           "slow_interval": "Tuya et Govee cloud limitent le nombre de requêtes : ces lumières sont mises à jour moins souvent.",
           "threshold": "Écart RVB minimal avant de renvoyer une nouvelle couleur (évite le clignotement).",
           "auto_sync": "Démarre la synchro quand le lecteur source joue et l'arrête quand il est éteint ou inactif (source « lecteur média » uniquement)."
         }
       }
+    },
+    "error": {
+      "no_lights": "Veuillez sélectionner au moins une lumière à synchroniser."
     }
   },
   "entity": {
@@ -92,6 +138,22 @@
     "sensor": {
       "couleur_actuelle": {
         "name": "Couleur synchro"
+      },
+      "temperature_circadienne": {
+        "name": "Température circadienne"
+      },
+      "progression_reveil": {
+        "name": "Progression du réveil"
+      }
+    },
+    "binary_sensor": {
+      "reveil_actif": {
+        "name": "Réveil actif"
+      }
+    },
+    "button": {
+      "arreter_reveil": {
+        "name": "Arrêter le réveil"
       }
     }
   },
@@ -103,6 +165,10 @@
         "ambiance": {
           "name": "Ambiance",
           "description": "cinema, gaming, neon, aurore, musique, fete, detente, lecture, nuit, eteint, ou le nom d'une ambiance enregistrée."
+        },
+        "config_entry_id": {
+          "name": "Entrée d'intégration",
+          "description": "Facultatif : cibler une instance précise de Light Sync Plus."
         }
       }
     },
@@ -117,6 +183,10 @@
         "brightness_pct": {
           "name": "Luminosité",
           "description": "Luminosité en %."
+        },
+        "config_entry_id": {
+          "name": "Entrée d'intégration",
+          "description": "Facultatif : cibler une instance précise de Light Sync Plus."
         }
       }
     },
@@ -127,16 +197,24 @@
         "nom": {
           "name": "Nom",
           "description": "Nom de l'ambiance."
+        },
+        "config_entry_id": {
+          "name": "Entrée d'intégration",
+          "description": "Facultatif : cibler une instance précise de Light Sync Plus."
         }
       }
     },
     "supprimer_ambiance": {
       "name": "Supprimer une ambiance enregistrée",
-      "description": "Supprime une ambiance que tu as enregistrée.",
+      "description": "Supprime une ambiance que vous avez enregistrée.",
       "fields": {
         "nom": {
           "name": "Nom",
           "description": "Nom de l'ambiance."
+        },
+        "config_entry_id": {
+          "name": "Entrée d'intégration",
+          "description": "Facultatif : cibler une instance précise de Light Sync Plus."
         }
       }
     },
@@ -155,6 +233,10 @@
         "lumieres": {
           "name": "Lumières",
           "description": "Vide = toutes les lumières locales de l'intégration."
+        },
+        "config_entry_id": {
+          "name": "Entrée d'intégration",
+          "description": "Facultatif : cibler une instance précise de Light Sync Plus."
         }
       }
     },
@@ -173,8 +255,39 @@
         "luminosite": {
           "name": "Luminosité finale",
           "description": "En %."
+        },
+        "config_entry_id": {
+          "name": "Entrée d'intégration",
+          "description": "Facultatif : cibler une instance précise de Light Sync Plus."
         }
       }
+    },
+    "arreter_reveil": {
+      "name": "Arrêter le réveil progressif",
+      "description": "Interrompt immédiatement tout réveil lumineux en cours.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Entrée d'intégration",
+          "description": "Facultatif : cibler une instance précise de Light Sync Plus."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "unknown_ambiance": {
+      "message": "Ambiance inconnue. Choix intégrés disponibles : {choices}."
+    },
+    "invalid_ambiance_name": {
+      "message": "Nom d'ambiance « {name} » invalide ou déjà réservé par une ambiance intégrée."
+    },
+    "ambiance_not_found": {
+      "message": "Ambiance enregistrée « {name} » introuvable."
+    },
+    "entry_not_found": {
+      "message": "Entrée Light Sync Plus « {entry_id} » introuvable ou non chargée."
+    },
+    "no_loaded_entries": {
+      "message": "Aucune entrée Light Sync Plus chargée n'est disponible."
     }
   }
 }

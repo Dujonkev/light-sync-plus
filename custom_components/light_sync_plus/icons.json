@@ -40,6 +40,25 @@
     "sensor": {
       "couleur_actuelle": {
         "default": "mdi:eyedropper-variant"
+      },
+      "temperature_circadienne": {
+        "default": "mdi:temperature-kelvin"
+      },
+      "progression_reveil": {
+        "default": "mdi:weather-sunset-up"
+      }
+    },
+    "binary_sensor": {
+      "reveil_actif": {
+        "default": "mdi:weather-sunset-up",
+        "state": {
+          "off": "mdi:alarm-off"
+        }
+      }
+    },
+    "button": {
+      "arreter_reveil": {
+        "default": "mdi:alarm-off"
       }
     }
   },
@@ -61,6 +80,9 @@
     },
     "reveil": {
       "service": "mdi:weather-sunset-up"
+    },
+    "arreter_reveil": {
+      "service": "mdi:alarm-off"
     }
   }
 }

@@ -50,13 +50,14 @@ Govee, Hue, WLED, SignalRGB, Zigbee2MQTT, Tuya, Twinkly… Light Sync Plus pilot
 
 | | |
 | --- | --- |
-| 📺 **Synchro écran** | Les lumières suivent la TV ou le PC. Govee DreamView et SignalRGB lancent leur mode écran natif en temps réel; les autres prennent la couleur dominante de la source. |
+| 📺 **Synchro écran** | Les lumières suivent la TV ou le PC. Govee DreamView et SignalRGB lancent leur mode écran natif en temps réel ; les autres prennent la couleur dominante (ou une palette multi-couleurs jusqu'à 3 teintes) de la source. |
 | ▶️ **Synchro automatique** | (option) Démarre quand le lecteur joue, s'arrête quand il s'éteint ou devient inactif. |
 | 🎨 **Ambiances** | Cinéma, Gaming néon, Néon, Aurore boréale, Musique, Soirée, Détente, Lecture, Nuit, Tout éteindre : en un clic sur toute la maison. |
 | 💾 **Vos ambiances** | Réglez vos lumières, enregistrez-les sous un nom : l'ambiance apparaît dans la liste. |
 | 🚨 **Alerte lumineuse** | Les lumières clignotent (rouge par défaut) puis reviennent **exactement** à leur état d'avant. Blueprint fourni (Frigate, sonnette, porte…). |
-| 🌞 **Lumière selon l'heure** | Blanc froid quand le soleil est haut, de plus en plus chaud le soir. Ne touche que les lampes allumées et garde leur luminosité. |
-| ⏰ **Réveil progressif** | Les lumières montent doucement, de l'orangé au blanc. |
+| 🌞 **Lumière selon l'heure** | Blanc froid quand le soleil est haut, de plus en plus chaud le soir. Applique immédiatement la bonne teinte dès qu'une lumière s'allume et garde sa luminosité. |
+| ⏰ **Réveil progressif** | Les lumières montent doucement, de l'orangé au blanc, avec suivi de progression, détection d'extinction manuelle et arrêt instantané. |
+| 🃏 **Carte Lovelace intégrée** | Carte `custom:light-sync-plus-card` prête à l'emploi (lueur RVB en direct, palette d'ambiances, sauvegarde en un clic, alerte et réveil). |
 | ☁️ **Lumières cloud ménagées** | Tuya et Govee cloud sont mises à jour moins souvent pour éviter les limites de requêtes. |
 
 ## 📦 Installation
@@ -80,8 +81,10 @@ Tout se règle à l'ajout, puis à tout moment avec **Configurer** sur l'intégr
 | Réglage | Rôle |
 |---|---|
 | Lumières à synchroniser | **Une seule entité par lampe physique** (pas de doublons Matter/HomeKit, ni Tuya cloud + local) |
-| Source de la synchro écran | `media_player` (pochette/vignette), `camera` qui filme la TV, `image` ou `light` dont on copie la couleur |
+| Lumières principales / plafonniers | (facultatif) Lumières éteintes automatiquement par les ambiances sombres (`cinema`, `gaming`, `nuit`) |
+| Source de la synchro écran | `media_player` (pochette/vignette), `camera` qui filme la TV (lecture directe en mémoire), `image` ou `light` dont on copie la couleur |
 | Modes écran natifs | Lance Govee DreamView (`Video: Movie`) et SignalRGB (`Screen Ambience`) au démarrage de la synchro |
+| Mode palette multi-couleurs | Extrait jusqu'à 3 couleurs vives distinctes de la source et les répartit sur les lumières synchronisées |
 | Seulement les lumières allumées | La synchro écran ne rallume pas les lampes éteintes |
 | Synchro automatique | Suit l'état du lecteur source (source « lecteur média » uniquement) |
 | Luminosité, transition | Appliquées à chaque envoi de couleur |
@@ -124,7 +127,11 @@ Choisissez une ambiance dans l'entité **Ambiance** ou avec l'action `light_sync
 | `switch` **Lumière selon l'heure** | Température de couleur qui suit le soleil |
 | `select` **Ambiance** | Applique une ambiance (intégrée ou enregistrée) |
 | `number` **Luminosité synchro** | Luminosité utilisée par la synchro |
-| `sensor` **Couleur synchro** | Couleur envoyée (`#RRVVBB`); `rgb_color`, source et dernière mise à jour en attributs |
+| `sensor` **Couleur synchro** | Couleur envoyée (`#RRVVBB`) ; `rgb_color`, `palette`, source et dernière mise à jour en attributs |
+| `sensor` **Température circadienne** | Température de couleur actuelle du mode circadien (en `K`) |
+| `sensor` **Progression du réveil** | Pourcentage d'avancement du réveil lumineux en cours (`%`) |
+| `binary_sensor` **Réveil actif** | Indique si une rampe de réveil lumineux est en cours |
+| `button` **Arrêter le réveil** | Interrompt immédiatement le réveil progressif en cours |
 
 ## 🛠️ Actions
 
@@ -135,7 +142,10 @@ Choisissez une ambiance dans l'entité **Ambiance** ou avec l'action `light_sync
 | `light_sync_plus.enregistrer_ambiance` | `nom` : enregistre l'état actuel des lumières |
 | `light_sync_plus.supprimer_ambiance` | `nom` |
 | `light_sync_plus.alerte_lumineuse` | `couleur` (rouge par défaut), `clignotements` (1 à 10, 3 par défaut), `lumieres` (facultatif) |
-| `light_sync_plus.reveil` | `lumieres`, `duree` en minutes (1 à 120, 20 par défaut), `luminosite` finale en % (80 par défaut) |
+| `light_sync_plus.reveil` | `lumieres`, `duree` en minutes (1 à 120, 20 par défaut), `luminosite` finale en % (80 par défaut), `config_entry_id` (facultatif) |
+| `light_sync_plus.arreter_reveil` | Interrompt immédiatement tout réveil en cours (`config_entry_id` facultatif) |
+
+> Toutes les actions acceptent un champ facultatif `config_entry_id` pour cibler une instance précise lorsque plusieurs entrées Light Sync Plus sont configurées.
 
 ```yaml
 action: light_sync_plus.appliquer_ambiance
@@ -153,14 +163,23 @@ data:
 ```yaml
 action: light_sync_plus.reveil
 data:
-  lumieres: [light.chambre_plafond_chambre]
+  lumieres: [light.chambre]
   duree: 20
   luminosite: 80
 ```
 
 ## 🃏 Carte et blueprints
 
-**Carte prête à l'emploi** (cartes natives uniquement) : collez [`examples/carte-dashboard.yaml`](examples/carte-dashboard.yaml) dans une carte **Manuel**. Elle regroupe la synchro, la lumière selon l'heure, l'ambiance, la luminosité et trois raccourcis.
+**Carte Lovelace personnalisée (enregistrée automatiquement)** : ajoutez simplement la carte **Light Sync Plus** depuis le sélecteur de cartes ou en YAML :
+
+```yaml
+type: custom:light-sync-plus-card
+title: Light Sync Plus
+wake_lights:
+  - light.chambre
+```
+
+**Alternative 100 % cartes natives** : collez [`examples/carte-dashboard.yaml`](examples/carte-dashboard.yaml) dans une carte **Manuel**. Elle regroupe la synchro, la lumière selon l'heure, l'ambiance, la luminosité et trois raccourcis.
 
 | Blueprint | Rôle | Importer |
 | --- | --- | --- |
@@ -205,7 +224,7 @@ conditions:
 actions:
   - action: light_sync_plus.reveil
     data:
-      lumieres: [light.chambre_plafond_chambre]
+      lumieres: [light.chambre]
       duree: 20
       luminosite: 80
 ```

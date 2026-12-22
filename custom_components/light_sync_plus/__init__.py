@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+from typing import Any
+
 import voluptuous as vol
 
 from homeassistant.components.light import ATTR_BRIGHTNESS_PCT, ATTR_RGB_COLOR
@@ -13,15 +16,19 @@ import homeassistant.helpers.config_validation as cv
 from .ambiances import AMBIANCES, ambiance_by_name
 from .const import (
     ATTR_AMBIANCE,
+    ATTR_NAME,
+    CARD_JS_FILE,
+    CONF_CONFIG_ENTRY_ID,
     DOMAIN,
+    FRONTEND_URL,
     PLATFORMS,
     SERVICE_APPLY_AMBIANCE,
-    SERVICE_SYNC_COLOR,
-    SERVICE_SAVE_AMBIANCE,
-    SERVICE_FLASH,
-    SERVICE_WAKE,
     SERVICE_DELETE_AMBIANCE,
-    ATTR_NAME,
+    SERVICE_FLASH,
+    SERVICE_SAVE_AMBIANCE,
+    SERVICE_STOP_WAKE,
+    SERVICE_SYNC_COLOR,
+    SERVICE_WAKE,
 )
 from .manager import LightSyncManager
 
@@ -29,7 +36,11 @@ type LightSyncConfigEntry = ConfigEntry[LightSyncManager]
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
-SCHEMA_AMBIANCE = vol.Schema({vol.Required(ATTR_AMBIANCE): cv.string})
+_OPT_ENTRY = {vol.Optional(CONF_CONFIG_ENTRY_ID): cv.string}
+
+SCHEMA_AMBIANCE = vol.Schema({vol.Required(ATTR_AMBIANCE): cv.string, **_OPT_ENTRY})
+SCHEMA_NAME = vol.Schema({vol.Required(ATTR_NAME): cv.string, **_OPT_ENTRY})
+SCHEMA_STOP_WAKE = vol.Schema(_OPT_ENTRY)
 SCHEMA_COLOR = vol.Schema(
     {
         vol.Required(ATTR_RGB_COLOR): vol.All(
@@ -38,6 +49,27 @@ SCHEMA_COLOR = vol.Schema(
         vol.Optional(ATTR_BRIGHTNESS_PCT, default=60): vol.All(
             vol.Coerce(int), vol.Range(min=1, max=100)
         ),
+        **_OPT_ENTRY,
+    }
+)
+SCHEMA_FLASH = vol.Schema(
+    {
+        vol.Optional("couleur", default=[255, 0, 0]): vol.All(
+            vol.Coerce(tuple), vol.ExactSequence((cv.byte, cv.byte, cv.byte))
+        ),
+        vol.Optional("clignotements", default=3): vol.All(
+            vol.Coerce(int), vol.Range(min=1, max=10)
+        ),
+        vol.Optional("lumieres"): cv.entity_ids,
+        **_OPT_ENTRY,
+    }
+)
+SCHEMA_WAKE = vol.Schema(
+    {
+        vol.Required("lumieres"): cv.entity_ids,
+        vol.Optional("duree", default=20): vol.All(vol.Coerce(float), vol.Range(min=1, max=120)),
+        vol.Optional("luminosite", default=80): vol.All(vol.Coerce(int), vol.Range(min=1, max=100)),
+        **_OPT_ENTRY,
     }
 )
 
@@ -51,12 +83,61 @@ def _managers(hass: HomeAssistant) -> list[LightSyncManager]:
     ]
 
 
+def _target_managers(hass: HomeAssistant, config_entry_id: str | None) -> list[LightSyncManager]:
+    """Résout le ou les gestionnaires ciblés par un appel de service."""
+    if config_entry_id:
+        entry = hass.config_entries.async_get_entry(config_entry_id)
+        if (
+            entry is None
+            or entry.domain != DOMAIN
+            or entry.state is not ConfigEntryState.LOADED
+            or not isinstance(getattr(entry, "runtime_data", None), LightSyncManager)
+        ):
+            raise ServiceValidationError(
+                translation_domain=DOMAIN,
+                translation_key="entry_not_found",
+                translation_placeholders={"entry_id": config_entry_id},
+            )
+        return [entry.runtime_data]
+    managers = _managers(hass)
+    if not managers:
+        raise ServiceValidationError(
+            translation_domain=DOMAIN,
+            translation_key="no_loaded_entries",
+        )
+    return managers
+
+
+async def _async_register_frontend(hass: HomeAssistant) -> None:
+    """Enregistre la carte Lovelace personnalisée si le frontend HTTP est disponible."""
+    domain_data: dict[str, Any] = hass.data.setdefault(DOMAIN, {})
+    if domain_data.get("frontend_registered"):
+        return
+    if getattr(hass, "http", None) is None:
+        return
+    www_dir = Path(__file__).parent / "www"
+    if not www_dir.is_dir():
+        return
+    try:
+        from homeassistant.components.frontend import add_extra_js_url
+        from homeassistant.components.http import StaticPathConfig
+    except ImportError:
+        return
+
+    await hass.http.async_register_static_paths(
+        [StaticPathConfig(FRONTEND_URL, str(www_dir), cache_headers=False)]
+    )
+    add_extra_js_url(hass, f"{FRONTEND_URL}/{CARD_JS_FILE}")
+    domain_data["frontend_registered"] = True
+
+
 async def async_setup(hass: HomeAssistant, config: dict) -> bool:
-    """Enregistre les services."""
+    """Enregistre les services et la carte Lovelace."""
+    await _async_register_frontend(hass)
 
     async def apply_ambiance(call: ServiceCall) -> None:
         name = call.data[ATTR_AMBIANCE]
-        managers = _managers(hass)
+        managers = _target_managers(hass, call.data.get(CONF_CONFIG_ENTRY_ID))
         if any(name in m.custom for m in managers):
             for manager in managers:
                 if name in manager.custom:
@@ -64,12 +145,16 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
             return
         found = ambiance_by_name(name)
         if found is None:
-            raise ServiceValidationError(f"Ambiance inconnue. Choix : {', '.join(AMBIANCES)}")
-        for manager in _managers(hass):
+            raise ServiceValidationError(
+                translation_domain=DOMAIN,
+                translation_key="unknown_ambiance",
+                translation_placeholders={"choices": ", ".join(AMBIANCES)},
+            )
+        for manager in managers:
             await manager.async_apply_ambiance(found[0])
 
     async def sync_color(call: ServiceCall) -> None:
-        for manager in _managers(hass):
+        for manager in _target_managers(hass, call.data.get(CONF_CONFIG_ENTRY_ID)):
             if manager.sync_enabled:
                 await manager.async_stop_sync()
             await manager.async_apply_color(
@@ -79,36 +164,30 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
             )
 
     async def save_ambiance(call: ServiceCall) -> None:
-        for manager in _managers(hass):
+        name = call.data[ATTR_NAME]
+        for manager in _target_managers(hass, call.data.get(CONF_CONFIG_ENTRY_ID)):
             try:
-                await manager.async_save_custom(call.data[ATTR_NAME])
+                await manager.async_save_custom(name)
             except ValueError as err:
-                raise ServiceValidationError(str(err)) from err
+                raise ServiceValidationError(
+                    translation_domain=DOMAIN,
+                    translation_key="invalid_ambiance_name",
+                    translation_placeholders={"name": name},
+                ) from err
 
     async def delete_ambiance(call: ServiceCall) -> None:
-        results = [await m.async_delete_custom(call.data[ATTR_NAME]) for m in _managers(hass)]
+        name = call.data[ATTR_NAME]
+        managers = _target_managers(hass, call.data.get(CONF_CONFIG_ENTRY_ID))
+        results = [await m.async_delete_custom(name) for m in managers]
         if not any(results):
-            raise ServiceValidationError(f"Ambiance « {call.data[ATTR_NAME]} » introuvable")
-
-    hass.services.async_register(
-        DOMAIN,
-        SERVICE_SAVE_AMBIANCE,
-        save_ambiance,
-        schema=vol.Schema({vol.Required(ATTR_NAME): cv.string}),
-    )
-    hass.services.async_register(
-        DOMAIN,
-        SERVICE_DELETE_AMBIANCE,
-        delete_ambiance,
-        schema=vol.Schema({vol.Required(ATTR_NAME): cv.string}),
-    )
-    hass.services.async_register(
-        DOMAIN, SERVICE_APPLY_AMBIANCE, apply_ambiance, schema=SCHEMA_AMBIANCE
-    )
-    hass.services.async_register(DOMAIN, SERVICE_SYNC_COLOR, sync_color, schema=SCHEMA_COLOR)
+            raise ServiceValidationError(
+                translation_domain=DOMAIN,
+                translation_key="ambiance_not_found",
+                translation_placeholders={"name": name},
+            )
 
     async def flash(call: ServiceCall) -> None:
-        for manager in _managers(hass):
+        for manager in _target_managers(hass, call.data.get(CONF_CONFIG_ENTRY_ID)):
             await manager.async_flash(
                 tuple(call.data["couleur"]),
                 call.data["clignotements"],
@@ -116,47 +195,26 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
             )
 
     async def wake(call: ServiceCall) -> None:
-        managers = _managers(hass)
-        if managers:
-            hass.async_create_background_task(
-                managers[0].async_wake_up(
-                    call.data["lumieres"], call.data["duree"], call.data["luminosite"]
-                ),
-                "light_sync_plus_reveil",
-            )
+        managers = _target_managers(hass, call.data.get(CONF_CONFIG_ENTRY_ID))
+        await managers[0].async_start_wake_up(
+            call.data["lumieres"], call.data["duree"], call.data["luminosite"]
+        )
 
+    async def stop_wake(call: ServiceCall) -> None:
+        for manager in _target_managers(hass, call.data.get(CONF_CONFIG_ENTRY_ID)):
+            await manager.async_stop_wake_up()
+
+    hass.services.async_register(DOMAIN, SERVICE_SAVE_AMBIANCE, save_ambiance, schema=SCHEMA_NAME)
     hass.services.async_register(
-        DOMAIN,
-        SERVICE_FLASH,
-        flash,
-        schema=vol.Schema(
-            {
-                vol.Optional("couleur", default=[255, 0, 0]): vol.All(
-                    vol.Coerce(tuple), vol.ExactSequence((cv.byte, cv.byte, cv.byte))
-                ),
-                vol.Optional("clignotements", default=3): vol.All(
-                    vol.Coerce(int), vol.Range(min=1, max=10)
-                ),
-                vol.Optional("lumieres"): cv.entity_ids,
-            }
-        ),
+        DOMAIN, SERVICE_DELETE_AMBIANCE, delete_ambiance, schema=SCHEMA_NAME
     )
     hass.services.async_register(
-        DOMAIN,
-        SERVICE_WAKE,
-        wake,
-        schema=vol.Schema(
-            {
-                vol.Required("lumieres"): cv.entity_ids,
-                vol.Optional("duree", default=20): vol.All(
-                    vol.Coerce(float), vol.Range(min=1, max=120)
-                ),
-                vol.Optional("luminosite", default=80): vol.All(
-                    vol.Coerce(int), vol.Range(min=1, max=100)
-                ),
-            }
-        ),
+        DOMAIN, SERVICE_APPLY_AMBIANCE, apply_ambiance, schema=SCHEMA_AMBIANCE
     )
+    hass.services.async_register(DOMAIN, SERVICE_SYNC_COLOR, sync_color, schema=SCHEMA_COLOR)
+    hass.services.async_register(DOMAIN, SERVICE_FLASH, flash, schema=SCHEMA_FLASH)
+    hass.services.async_register(DOMAIN, SERVICE_WAKE, wake, schema=SCHEMA_WAKE)
+    hass.services.async_register(DOMAIN, SERVICE_STOP_WAKE, stop_wake, schema=SCHEMA_STOP_WAKE)
     return True
 
 
@@ -174,6 +232,6 @@ async def _async_reload(hass: HomeAssistant, entry: LightSyncConfigEntry) -> Non
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: LightSyncConfigEntry) -> bool:
-    """Décharge proprement (arrête la synchro)."""
+    """Décharge proprement (arrête la synchro et le réveil)."""
     await entry.runtime_data.async_shutdown()
     return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)

@@ -5,6 +5,7 @@ appliquer_ambiance:
       example: "gaming"
       selector:
         select:
+          custom_value: true
           options:
             - cinema
             - gaming
@@ -16,6 +17,11 @@ appliquer_ambiance:
             - lecture
             - nuit
             - eteint
+    config_entry_id:
+      required: false
+      selector:
+        config_entry:
+          integration: light_sync_plus
 synchroniser_couleur:
   fields:
     rgb_color:
@@ -30,6 +36,11 @@ synchroniser_couleur:
           min: 1
           max: 100
           unit_of_measurement: "%"
+    config_entry_id:
+      required: false
+      selector:
+        config_entry:
+          integration: light_sync_plus
 enregistrer_ambiance:
   fields:
     nom:
@@ -37,6 +48,11 @@ enregistrer_ambiance:
       example: "Soirée canapé"
       selector:
         text:
+    config_entry_id:
+      required: false
+      selector:
+        config_entry:
+          integration: light_sync_plus
 supprimer_ambiance:
   fields:
     nom:
@@ -44,6 +60,11 @@ supprimer_ambiance:
       example: "Soirée canapé"
       selector:
         text:
+    config_entry_id:
+      required: false
+      selector:
+        config_entry:
+          integration: light_sync_plus
 alerte_lumineuse:
   fields:
     couleur:
@@ -61,6 +82,11 @@ alerte_lumineuse:
         entity:
           domain: light
           multiple: true
+    config_entry_id:
+      required: false
+      selector:
+        config_entry:
+          integration: light_sync_plus
 reveil:
   fields:
     lumieres:
@@ -83,3 +109,15 @@ reveil:
           min: 1
           max: 100
           unit_of_measurement: "%"
+    config_entry_id:
+      required: false
+      selector:
+        config_entry:
+          integration: light_sync_plus
+arreter_reveil:
+  fields:
+    config_entry_id:
+      required: false
+      selector:
+        config_entry:
+          integration: light_sync_plus

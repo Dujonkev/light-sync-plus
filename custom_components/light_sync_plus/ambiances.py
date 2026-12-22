@@ -16,7 +16,9 @@ class Ambiance:
     # Effets essayés dans l'ordre sur les lumières qui les proposent
     # (Govee, SignalRGB, WLED, Hue…). Les autres prennent la palette.
     effects: list[str] = field(default_factory=list)
-    # Les lumières dont l'entity_id contient un de ces mots sont éteintes.
+    # Éteint les lumières principales / plafonniers configurés (ou repli neutre).
+    turn_off_ceiling: bool = False
+    # Conservé vide par défaut pour compatibilité ascendante.
     off_match: list[str] = field(default_factory=list)
     all_off: bool = False
 
@@ -27,14 +29,14 @@ AMBIANCES: dict[str, Ambiance] = {
         palette=[(255, 147, 41)],
         brightness=12,
         effects=["Video: Movie", "Screen Ambience"],
-        off_match=["plafond"],
+        turn_off_ceiling=True,
     ),
     "gaming": Ambiance(
         name="Gaming néon",
         palette=[(255, 0, 200), (0, 200, 255), (140, 0, 255)],
         brightness=75,
         effects=["Video: Game", "Neon Shift", "Aurora"],
-        off_match=["plafond"],
+        turn_off_ceiling=True,
     ),
     "neon": Ambiance(
         name="Néon",
@@ -78,7 +80,7 @@ AMBIANCES: dict[str, Ambiance] = {
         palette=[(255, 80, 0)],
         brightness=5,
         effects=["Scene: Sleep-A"],
-        off_match=["plafond", "guirlande", "signalrgb", "neon", "battletron"],
+        turn_off_ceiling=True,
     ),
     "eteint": Ambiance(name="Tout éteindre", all_off=True),
 }
