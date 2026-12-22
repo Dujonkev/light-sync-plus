@@ -1,5 +1,15 @@
 # Journal des versions
 
+## 1.3.0
+
+- **Carte Lovelace intégrée** pour piloter synchro et ambiances depuis le tableau de bord.
+- **Réveil lumineux progressif** : capteurs « Réveil actif » et « Progression du réveil », bouton et action pour l'arrêter.
+- **Capteur « Température circadienne »**.
+- **Reconfigurer** les lumières synchronisées et la source écran sans supprimer l'intégration.
+- Nouvelle action pour **supprimer une ambiance** enregistrée ; toutes les actions peuvent cibler une instance précise.
+- **Blueprints** « Réveil » et « Synchro TV ».
+- Synchro écran plus fiable (récupération d'image sécurisée avec nouvel essai), icônes et textes français et anglais complets.
+
 ## 1.2.1
 
 - **Diagnostics téléchargeables** (Paramètres → Appareils et services → Light Sync Plus → ⋮ → Télécharger les diagnostics) ; l'adresse de l'image source n'y figure jamais.
