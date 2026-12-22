@@ -12,6 +12,7 @@ from homeassistant.config_entries import ConfigEntry, ConfigEntryState
 from homeassistant.core import HomeAssistant, ServiceCall
 from homeassistant.exceptions import ServiceValidationError
 import homeassistant.helpers.config_validation as cv
+from homeassistant.loader import async_get_integration
 
 from .ambiances import AMBIANCES, ambiance_by_name
 from .const import (
@@ -135,7 +136,9 @@ async def _async_register_frontend(hass: HomeAssistant) -> None:
     await hass.http.async_register_static_paths(
         [StaticPathConfig(FRONTEND_URL, str(www_dir), cache_headers=False)]
     )
-    add_extra_js_url(hass, f"{FRONTEND_URL}/{CARD_JS_FILE}")
+    # Le numéro de version force le rechargement de la carte après une mise à jour.
+    integration = await async_get_integration(hass, DOMAIN)
+    add_extra_js_url(hass, f"{FRONTEND_URL}/{CARD_JS_FILE}?v={integration.version}")
     domain_data["frontend_registered"] = True
 
 
