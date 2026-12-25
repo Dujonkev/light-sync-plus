@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from unittest.mock import AsyncMock
+
 from homeassistant.config_entries import SOURCE_RECONFIGURE, SOURCE_USER
 from homeassistant.data_entry_flow import FlowResultType
 from pytest_homeassistant_custom_component.common import MockConfigEntry
@@ -80,7 +82,7 @@ async def test_options_flow_validates_and_updates(hass) -> None:
     assert entry.options[CONF_CEILING_LIGHTS] == ["light.lamp_2"]
 
 
-async def test_reconfigure_flow_validates_and_updates(hass) -> None:
+async def test_reconfigure_flow_validates_and_updates(hass, monkeypatch) -> None:
     entry = MockConfigEntry(
         domain=DOMAIN,
         title="Sync",
@@ -104,6 +106,8 @@ async def test_reconfigure_flow_validates_and_updates(hass) -> None:
     assert result["type"] is FlowResultType.FORM
     assert result["errors"] == {CONF_LIGHTS: "no_lights"}
 
+    reload = AsyncMock(wraps=hass.config_entries.async_reload)
+    monkeypatch.setattr(hass.config_entries, "async_reload", reload)
     result = await hass.config_entries.flow.async_configure(
         result["flow_id"],
         {
@@ -114,6 +118,8 @@ async def test_reconfigure_flow_validates_and_updates(hass) -> None:
     )
     assert result["type"] is FlowResultType.ABORT
     assert result["reason"] == "reconfigure_successful"
+    await hass.async_block_till_done()
+    assert reload.await_count == 1
     assert entry.data[CONF_LIGHTS] == ["light.lamp_1", "light.lamp_3"]
     assert entry.data[CONF_CEILING_LIGHTS] == ["light.lamp_3"]
     assert entry.data[CONF_MULTI_COLOR] is True

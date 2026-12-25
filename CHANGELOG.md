@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 1.4.2
+
+- **Reconfigurer** : l'intégration ne se recharge plus deux fois de suite après la modification.
+
 ## 1.4.1
 
 - **Correction** : la carte se met à jour toute seule après une nouvelle version. Avant, le navigateur pouvait garder l'ancienne pendant des heures.
