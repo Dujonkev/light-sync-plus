@@ -97,6 +97,18 @@ class LightSyncPlusCard extends HTMLElement {
     };
   }
 
+  static getConfigForm() {
+    return {
+      schema: [
+        { name: "title", selector: { text: {} } },
+      ],
+    };
+  }
+
+  getGridOptions() {
+    return { columns: 12, min_columns: 6, rows: "auto" };
+  }
+
   setConfig(config) {
     this._config = { ...(config || {}) };
     this._render();
