@@ -146,7 +146,7 @@ Choisissez une ambiance dans l'entité **Ambiance** ou avec l'action `light_sync
 | `light_sync_plus.synchroniser_couleur` | `rgb_color`, `brightness_pct` : envoie une couleur à toutes les lumières |
 | `light_sync_plus.enregistrer_ambiance` | `nom` : enregistre l'état actuel des lumières |
 | `light_sync_plus.supprimer_ambiance` | `nom` |
-| `light_sync_plus.extinction_douce` | `lumieres`, `duree` (1 à 120 minutes) : baisse les lumières puis les éteint |
+| `light_sync_plus.extinction_douce` | `lumieres` (facultatif, toutes les lumières de l'intégration par défaut), `duree` (1 à 120 minutes, 15 par défaut) : baisse les lumières puis les éteint |
 | `light_sync_plus.alerte_lumineuse` | `couleur` (rouge par défaut), `clignotements` (1 à 10, 3 par défaut), `lumieres` (facultatif) |
 | `light_sync_plus.reveil` | `lumieres`, `duree` en minutes (1 à 120, 20 par défaut), `luminosite` finale en % (80 par défaut), `config_entry_id` (facultatif) |
 | `light_sync_plus.arreter_reveil` | Interrompt immédiatement tout réveil en cours (`config_entry_id` facultatif) |
@@ -185,7 +185,13 @@ type: custom:light-sync-plus-card
 title: Light Sync Plus
 wake_lights:
   - light.chambre
+fade_lights:
+  - light.salon
+  - light.lampe_canape
+fade_duration: 15
 ```
+
+> `fade_lights` (facultatif) : liste des lumières ciblées par le bouton **Extinction douce**. Si omis, l'extinction douce s'applique uniquement aux lumières configurées dans l'intégration (`fade_duration` règle la durée en minutes, 15 par défaut).
 
 **Alternative 100 % cartes natives** : collez [`examples/carte-dashboard.yaml`](examples/carte-dashboard.yaml) dans une carte **Manuel**. Elle regroupe la synchro, la lumière selon l'heure, l'ambiance, la luminosité et trois raccourcis.
 

@@ -550,3 +550,28 @@ async def test_fade_out_lowers_then_turns_off(hass) -> None:
     levels = [c.data["brightness_pct"] for c in on if c.data["entity_id"] == "light.white"]
     assert levels == sorted(levels, reverse=True) and levels[0] < 80
     off.assert_awaited_once_with("light.white")
+
+
+async def test_fade_out_service_defaults_to_entry_lights(hass) -> None:
+    entry, _, off = await _setup(hass)
+    manager = entry.runtime_data
+    # Unrelated light that is ON in Home Assistant but not configured in the integration
+    hass.states.async_set("light.unrelated", "on", {"supported_color_modes": ["rgb"]})
+    # Keep only light.white ON among configured lights
+    for entity_id in ("light.hue", "light.plafond", "light.govee"):
+        hass.states.async_set(entity_id, "off", {"supported_color_modes": ["rgb"]})
+    hass.states.async_set(
+        "light.white", "on", {"supported_color_modes": ["color_temp"], "brightness": 200}
+    )
+
+    with patch.object(manager, "async_start_fade_out", AsyncMock()) as start_fade:
+        await hass.services.async_call(DOMAIN, "extinction_douce", {"duree": 5}, blocking=True)
+        start_fade.assert_awaited_once_with(None, 5.0)
+
+    off.clear()
+    with patch("custom_components.light_sync_plus.manager.WAKE_STEP_S", 0.01):
+        await manager.async_fade_out(None, minutes=0.001)
+
+    turned_off = {c.data["entity_id"] for c in off}
+    assert turned_off == {"light.white"}
+    assert "light.unrelated" not in turned_off

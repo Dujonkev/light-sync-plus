@@ -17,6 +17,7 @@ const BUILTIN_AMBIANCES = [
 ];
 
 const BUILTIN_KEYS = new Set(["aucune", ...BUILTIN_AMBIANCES.map((a) => a.key)]);
+const HEX_COLOR_RE = /^#[0-9a-f]{6}$/i;
 
 const I18N = {
   en: {
@@ -72,7 +73,11 @@ function escapeHtml(value) {
 
 function rgbToCss(rgb) {
   if (!Array.isArray(rgb) || rgb.length !== 3) return null;
-  return `rgb(${Number(rgb[0]) || 0}, ${Number(rgb[1]) || 0}, ${Number(rgb[2]) || 0})`;
+  const clamp = (v) => {
+    const n = Number(v);
+    return Number.isFinite(n) ? Math.min(255, Math.max(0, Math.round(n))) : 0;
+  };
+  return `rgb(${clamp(rgb[0])}, ${clamp(rgb[1])}, ${clamp(rgb[2])})`;
 }
 
 class LightSyncPlusCard extends HTMLElement {
@@ -239,7 +244,7 @@ class LightSyncPlusCard extends HTMLElement {
       : 60;
 
     const hexColor =
-      colorState && typeof colorState.state === "string" && colorState.state.startsWith("#")
+      colorState && typeof colorState.state === "string" && HEX_COLOR_RE.test(colorState.state)
         ? colorState.state
         : null;
     const paletteAttr = Array.isArray(colorState?.attributes?.palette)
@@ -815,17 +820,31 @@ class LightSyncPlusCard extends HTMLElement {
     const fadeBtn = root.getElementById("btn-fade");
     if (fadeBtn) {
       fadeBtn.addEventListener("click", () => {
-        // fade_lights dans le YAML, sinon toutes les lumières allumées qui savent varier.
-        const chosen = Array.isArray(this._config.fade_lights) ? this._config.fade_lights : null;
-        const lights = (chosen || Object.keys(this._hass.states).filter((id) => id.startsWith("light."))).filter((id) => {
-          const s = this._hass.states[id];
-          return s && s.state === "on" && (chosen || !Array.isArray(s.attributes.entity_id));
-        });
         const minutes = Number(this._config.fade_duration) || 15;
-        if (lights.length) {
-          this._callService("light_sync_plus", "extinction_douce", this._serviceData({ lumieres: lights, duree: minutes }));
+        const chosen =
+          Array.isArray(this._config.fade_lights) && this._config.fade_lights.length > 0
+            ? this._config.fade_lights
+            : null;
+        if (chosen) {
+          const lights = chosen.filter((id) => this._hass.states[id]?.state === "on");
+          if (lights.length) {
+            this._callService(
+              "light_sync_plus",
+              "extinction_douce",
+              this._serviceData({ lumieres: lights, duree: minutes })
+            );
+          }
+          this._statusMessage = lights.length
+            ? this._t("fading").replace("{n}", minutes)
+            : this._t("noFadeLights");
+        } else {
+          this._callService(
+            "light_sync_plus",
+            "extinction_douce",
+            this._serviceData({ duree: minutes })
+          );
+          this._statusMessage = this._t("fading").replace("{n}", minutes);
         }
-        this._statusMessage = lights.length ? this._t("fading").replace("{n}", minutes) : this._t("noFadeLights");
         this._render();
       });
     }

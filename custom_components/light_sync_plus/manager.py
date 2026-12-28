@@ -913,7 +913,9 @@ class LightSyncManager:
                 self._wake_up_task = None
             self._notify()
 
-    async def async_start_fade_out(self, entity_ids: list[str], minutes: float = 15) -> None:
+    async def async_start_fade_out(
+        self, entity_ids: list[str] | None = None, minutes: float = 15
+    ) -> None:
         """Baisse doucement les lumières puis les éteint (coucher)."""
         await self.async_stop_wake_up()
         self._fade_task = self.entry.async_create_background_task(
@@ -932,17 +934,21 @@ class LightSyncManager:
             await task
         return True
 
-    async def async_fade_out(self, entity_ids: list[str], minutes: float = 15) -> None:
+    async def async_fade_out(
+        self, entity_ids: list[str] | None = None, minutes: float = 15
+    ) -> None:
         """Part de la luminosité de chaque lumière et descend jusqu'à l'extinction.
 
         Une lumière éteinte, ou rallumée plus fort à la main, est laissée tranquille.
         """
         levels: dict[str, float] = {}
-        for entity_id in dict.fromkeys(entity_ids):
+        for entity_id in dict.fromkeys(entity_ids or self.lights):
             state = self.hass.states.get(entity_id)
             if state is not None and state.state == STATE_ON:
                 raw = state.attributes.get(ATTR_BRIGHTNESS)
                 levels[entity_id] = float(raw if raw is not None else 255) / 255 * 100
+        if not levels:
+            return
         # Comparé au dernier niveau observé : une lampe lente à répondre n'est pas
         # prise pour une lampe rallumée à la main.
         seen = dict(levels)

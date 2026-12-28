@@ -281,7 +281,7 @@
       "fields": {
         "lumieres": {
           "name": "Lights",
-          "description": "Lights to fade out."
+          "description": "Empty = all lights of the integration."
         },
         "duree": {
           "name": "Duration",

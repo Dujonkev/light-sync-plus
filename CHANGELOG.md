@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 1.4.3
+
+- **Sécurité (carte Lovelace)** : validation stricte de la couleur hexadécimale (`#RRGGBB`) avant insertion dans les styles CSS de la carte, avec repli sur la couleur par défaut sinon.
+- **Extinction douce** : le champ `lumieres` de l'action `light_sync_plus.extinction_douce` devient facultatif (par défaut : les lumières configurées dans l'intégration). Sans `fade_lights` dans le YAML de la carte, le bouton « Extinction douce » n'éteint plus les autres lumières de Home Assistant.
+- **Documentation** : ajout de `fade_lights` et `fade_duration` dans le README.
+
 ## 1.4.2
 
 - **Reconfigurer** : l'intégration ne se recharge plus deux fois de suite après la modification.

@@ -281,7 +281,7 @@
       "fields": {
         "lumieres": {
           "name": "Lumières",
-          "description": "Lumières à éteindre doucement."
+          "description": "Vide = toutes les lumières de l'intégration."
         },
         "duree": {
           "name": "Durée",

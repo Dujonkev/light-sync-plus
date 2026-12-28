@@ -45,7 +45,7 @@ SCHEMA_NAME = vol.Schema({vol.Required(ATTR_NAME): cv.string, **_OPT_ENTRY})
 SCHEMA_STOP_WAKE = vol.Schema(_OPT_ENTRY)
 SCHEMA_FADE_OUT = vol.Schema(
     {
-        vol.Required("lumieres"): cv.entity_ids,
+        vol.Optional("lumieres"): cv.entity_ids,
         vol.Optional("duree", default=15): vol.All(vol.Coerce(float), vol.Range(min=1, max=120)),
         **_OPT_ENTRY,
     }
@@ -213,7 +213,12 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
 
     async def fade_out(call: ServiceCall) -> None:
         managers = _target_managers(hass, call.data.get(CONF_CONFIG_ENTRY_ID))
-        await managers[0].async_start_fade_out(call.data["lumieres"], call.data["duree"])
+        lights = call.data.get("lumieres")
+        if lights:
+            await managers[0].async_start_fade_out(lights, call.data["duree"])
+            return
+        for manager in managers:
+            await manager.async_start_fade_out(None, call.data["duree"])
 
     async def stop_wake(call: ServiceCall) -> None:
         for manager in _target_managers(hass, call.data.get(CONF_CONFIG_ENTRY_ID)):
