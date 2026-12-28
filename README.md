@@ -13,6 +13,8 @@
   <img src="https://img.shields.io/badge/Home%20Assistant-2024.12%2B-blue.svg" alt="Home Assistant 2024.12+">
   <a href="https://github.com/Dujonkev/light-sync-plus/actions/workflows/validate.yaml"><img src="https://github.com/Dujonkev/light-sync-plus/actions/workflows/validate.yaml/badge.svg" alt="Validation"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/Dujonkev/light-sync-plus" alt="Licence MIT"></a>
+  <a href="https://forum.hacf.fr/t/86725"><img src="https://img.shields.io/badge/forum-HACF-18BCF2" alt="Sujet sur le forum HACF"></a>
+  <a href="https://buymeacoffee.com/mrdjango"><img src="https://img.shields.io/badge/M'offrir%20un%20caf%C3%A9-FF813F?logo=buymeacoffee&logoColor=white" alt="M'offrir un café"></a>
 </p>
 
 Govee, Hue, WLED, SignalRGB, Zigbee2MQTT, Tuya, Twinkly… Light Sync Plus pilote toutes vos lumières ensemble, depuis une seule intégration, en utilisant le meilleur de chacune : son mode écran natif ou ses effets quand elle en a, sinon une couleur.
