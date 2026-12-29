@@ -9,7 +9,7 @@
 
 <p align="center">
   <a href="https://github.com/Dujonkev/light-sync-plus/releases/latest"><img src="https://img.shields.io/github/v/release/Dujonkev/light-sync-plus?label=version" alt="Dernière version"></a>
-  <img src="https://img.shields.io/badge/Marketplace-ajout%20par%20lien-41BDF5.svg" alt="Marketplace : ajout par lien">
+  <img src="https://img.shields.io/badge/Marketplace-officiel-41BDF5.svg" alt="Marketplace officiel">
   <img src="https://img.shields.io/badge/Home%20Assistant-2024.12%2B-blue.svg" alt="Home Assistant 2024.12+">
   <a href="https://github.com/Dujonkev/light-sync-plus/actions/workflows/validate.yaml"><img src="https://github.com/Dujonkev/light-sync-plus/actions/workflows/validate.yaml/badge.svg" alt="Validation"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/Dujonkev/light-sync-plus" alt="Licence MIT"></a>
@@ -38,9 +38,9 @@ Govee, Hue, WLED, SignalRGB, Zigbee2MQTT, Tuya, Twinkly… Light Sync Plus pilot
 
 ## 🚀 Démarrage rapide
 
-1. **Installer** depuis le Marketplace, puis redémarrer Home Assistant :
+1. **Installer** depuis le Marketplace officiel, puis redémarrer Home Assistant :
 
-   **Paramètres → Marketplace → Ajouter grâce à un lien** → collez `https://github.com/Dujonkev/light-sync-plus` → **Ajouter**, installez **Light Sync Plus**.
+   **Paramètres → Marketplace** → recherchez **Light Sync Plus** → **Installer**. *(Ou en secours : Ajouter grâce à un lien → `https://github.com/Dujonkev/light-sync-plus`.)*
 
 2. **Ajouter l'intégration** et choisir vos lumières et la source (par exemple le lecteur média de la TV) :
 
@@ -64,11 +64,13 @@ Govee, Hue, WLED, SignalRGB, Zigbee2MQTT, Tuya, Twinkly… Light Sync Plus pilot
 
 ## 📦 Installation
 
-### Avec le Marketplace (recommandé)
+### Avec le Marketplace officiel (recommandé)
 
-1. **Paramètres → Marketplace → Ajouter grâce à un lien** → collez `https://github.com/Dujonkev/light-sync-plus` → **Ajouter**.
-2. Installez **Light Sync Plus**, puis redémarrez Home Assistant.
+1. Ouvrez **Paramètres → Marketplace**, recherchez **Light Sync Plus** et cliquez sur **Installer**.
+2. Redémarrez Home Assistant.
 3. **Paramètres → Appareils et services → Ajouter une intégration → Light Sync Plus**.
+
+*(En secours, vous pouvez aussi l'ajouter manuellement via **Marketplace → Ajouter grâce à un lien** avec `https://github.com/Dujonkev/light-sync-plus`.)*
 
 ### Manuelle
 
