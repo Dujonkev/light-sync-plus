@@ -503,6 +503,12 @@ class LightSyncPlusCard extends HTMLElement {
           border-color: var(--primary-color);
           box-shadow: 0 0 0 1px var(--primary-color);
         }
+        .swatch[data-ambiance="eteint"] {
+          grid-column: 1 / -1;
+          flex-direction: row;
+          justify-content: center;
+          padding: 10px 14px;
+        }
         .swatch-dot {
           width: 100%;
           height: 46px;
