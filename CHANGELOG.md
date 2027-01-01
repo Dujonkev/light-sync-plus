@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 1.4.4
+
+- **Marketplace officiel** : Light Sync Plus s'installe directement depuis le Marketplace HACS.
+- **Éditeur visuel** de la carte (`getConfigForm`) et taille par défaut dans la grille des sections (`getGridOptions`).
+- **Carte** : le bouton « Éteindre » occupe toute la largeur en bas de la grille d'ambiances.
+
 ## 1.4.3
 
 - **Sécurité (carte Lovelace)** : validation stricte de la couleur hexadécimale (`#RRGGBB`) avant insertion dans les styles CSS de la carte, avec repli sur la couleur par défaut sinon.
