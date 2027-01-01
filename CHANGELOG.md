@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 1.4.5
+
+- **Compatibilité Home Assistant 2027.1+** : suppression des imports de constantes `ATTR_*` dépréciées de `homeassistant.components.light` (retrait prévu en HA 2028.2).
+
 ## 1.4.4
 
 - **Marketplace officiel** : Light Sync Plus s'installe directement depuis le Marketplace HACS.

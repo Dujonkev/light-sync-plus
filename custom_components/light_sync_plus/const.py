@@ -72,6 +72,18 @@ ATTR_NAME = "nom"
 STORAGE_VERSION = 1
 ATTR_AMBIANCE = "ambiance"
 
+# Clés des attributs et services light. Écrites en toutes lettres : les
+# constantes ATTR_* sont dépréciées depuis HA 2027.1 (retrait prévu en 2028.2).
+ATTR_BRIGHTNESS = "brightness"
+ATTR_BRIGHTNESS_PCT = "brightness_pct"
+ATTR_COLOR_MODE = "color_mode"
+ATTR_COLOR_TEMP_KELVIN = "color_temp_kelvin"
+ATTR_EFFECT = "effect"
+ATTR_EFFECT_LIST = "effect_list"
+ATTR_RGB_COLOR = "rgb_color"
+ATTR_SUPPORTED_COLOR_MODES = "supported_color_modes"
+ATTR_TRANSITION = "transition"
+
 # États d'un lecteur média qui lancent / coupent la synchro automatique.
 AUTO_START_STATES = {"playing"}
 AUTO_STOP_STATES = {"off", "idle", "standby", "unavailable"}

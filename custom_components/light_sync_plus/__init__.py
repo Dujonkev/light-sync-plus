@@ -7,7 +7,6 @@ from typing import Any
 
 import voluptuous as vol
 
-from homeassistant.components.light import ATTR_BRIGHTNESS_PCT, ATTR_RGB_COLOR
 from homeassistant.config_entries import ConfigEntry, ConfigEntryState
 from homeassistant.core import HomeAssistant, ServiceCall
 from homeassistant.exceptions import ServiceValidationError
@@ -17,7 +16,9 @@ from homeassistant.loader import async_get_integration
 from .ambiances import AMBIANCES, ambiance_by_name
 from .const import (
     ATTR_AMBIANCE,
+    ATTR_BRIGHTNESS_PCT,
     ATTR_NAME,
+    ATTR_RGB_COLOR,
     CARD_JS_FILE,
     CONF_CONFIG_ENTRY_ID,
     DOMAIN,
